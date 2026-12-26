@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.1",
+  "project": "麦穗之旅",
+  "audio_scope_version": "V1.2 + 主菜单/旅行音乐互换（主菜单=第一束麦光，旅行=暮光写给风）",
+  "asset_total": 10,
+  "existing_count": 2,
+  "new_count": 8,
+  "bus_db_starter": {
+    "Music": -6.0,
+    "Ambience": -14.0,
+    "SFX": -12.0,
+    "UI": -12.0
+  },
+  "recommended_master_peak_dbfs": -1.0,
+  "one_shot_max_voices": 4,
+  "same_asset_commit_dedupe": "asset_id + unique persisted transaction key; suppress identical keys on reload, authoritative gameplay layer persists submitted outcomes",
+  "integration_note": "binding_key 为音频接入键。主菜单使用 BGM_MENU（BGM01_travel_first_light.ogg）；进入建档/童年/旅途后平滑切换为 BGM01（BGM_travel_twilight_wind.ogg，对应上传的暮光写给风-钢琴与中提琴-Godot循环.ogg）。",
+  "assets": {
+    "BGM_MENU": {
+      "id": "BGM_MENU",
+      "name": "主菜单《第一束麦光》",
+      "path": "res://audio/wheat_journey/BGM01_travel_first_light.ogg",
+      "kind": "music",
+      "bus": "Music",
+      "volume_db": 0,
+      "loop": true,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 147.69231292517006,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "format": "ogg_vorbis",
+      "loop_frames": 6513231,
+      "scope": "global",
+      "priority": "P0",
+      "production": "existing_preserved",
+      "fade_seconds": 1.2,
+      "duck_db": -5
+    },
+    "BGM01": {
+      "id": "BGM01",
+      "name": "旅行《暮光写给风》",
+      "path": "res://audio/wheat_journey/BGM_travel_twilight_wind.ogg",
+      "kind": "music",
+      "bus": "Music",
+      "volume_db": 0,
+      "loop": true,
+      "loop_offset_seconds": 0,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "format": "ogg_vorbis",
+      "scope": "global",
+      "priority": "P0",
+      "production": "user_uploaded",
+      "fade_seconds": 1.2,
+      "duck_db": -5
+    },
+    "AMB01": {
+      "id": "AMB01",
+      "name": "户外自然声",
+      "path": "res://audio/wheat_journey/AMB01_outdoor_wind.ogg",
+      "kind": "ambience",
+      "bus": "Ambience",
+      "volume_db": 0,
+      "loop": true,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 64.0,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "format": "ogg_vorbis",
+      "loop_frames": 2822400,
+      "scope": "global",
+      "priority": "P0",
+      "sha256": "7b3eb000ab534005c7d2ce6e88197f64cc826fc7cb69d3b79783b528a16c264c",
+      "production": "new_original_synthesis",
+      "fade_seconds": 1.5
+    },
+    "AMB02": {
+      "id": "AMB02",
+      "name": "溪流和瀑布",
+      "path": "res://audio/wheat_journey/AMB02_stream_waterfall.ogg",
+      "kind": "ambience",
+      "bus": "Ambience",
+      "volume_db": 0,
+      "loop": true,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 48.0,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "format": "ogg_vorbis",
+      "loop_frames": 2116800,
+      "scope": "world_3d",
+      "priority": "P0",
+      "sha256": "697be3bf27939f6cec2fb405421599760ab0f670d3d350fe36645b833b89f23d",
+      "production": "new_original_synthesis",
+      "max_distance_m": 24.0,
+      "unit_size_m": 5.0,
+      "fade_seconds": 1.5,
+      "attenuation": "inverse_distance"
+    },
+    "AMB03": {
+      "id": "AMB03",
+      "name": "篝火",
+      "path": "res://audio/wheat_journey/AMB03_campfire.ogg",
+      "kind": "ambience",
+      "bus": "Ambience",
+      "volume_db": 0,
+      "loop": true,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 42.0,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "format": "ogg_vorbis",
+      "loop_frames": 1852200,
+      "scope": "world_3d",
+      "priority": "P0",
+      "sha256": "0b63701708b6de8a7fa52559228e54e8341f55ef01c78aec1193557b78a26736",
+      "production": "new_original_synthesis",
+      "max_distance_m": 12.0,
+      "unit_size_m": 3.0,
+      "fade_seconds": 1.5,
+      "attenuation": "inverse_distance"
+    },
+    "AMB04": {
+      "id": "AMB04",
+      "name": "城镇背景",
+      "path": "res://audio/wheat_journey/AMB04_town_life.ogg",
+      "kind": "ambience",
+      "bus": "Ambience",
+      "volume_db": 0,
+      "loop": true,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 44.0,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "format": "ogg_vorbis",
+      "loop_frames": 1940400,
+      "scope": "global",
+      "priority": "P1",
+      "sha256": "591a5e016ec8a6b58e3fa12426f5b613a4036f1f81cd7953ee539d7bc70b55da",
+      "production": "new_original_synthesis",
+      "fade_seconds": 1.5
+    },
+    "SFX07": {
+      "id": "SFX07",
+      "name": "物件真实掉落",
+      "path": "res://audio/wheat_journey/SFX07_item_drop.wav",
+      "kind": "sfx",
+      "bus": "SFX",
+      "volume_db": 0,
+      "loop": false,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 0.34,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "format": "pcm_s16le_wav",
+      "loop_frames": null,
+      "scope": "oneshot",
+      "priority": "P0",
+      "sha256": "fb484c5f1857a67f60ee7dce45a0f7b7c4f243d017db177ffb257a19e85ffbda",
+      "production": "new_original_synthesis"
+    },
+    "SFX10": {
+      "id": "SFX10",
+      "name": "制作、拆解",
+      "path": "res://audio/wheat_journey/SFX10_craft_disassemble.wav",
+      "kind": "sfx",
+      "bus": "SFX",
+      "volume_db": 0,
+      "loop": false,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 0.73,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "format": "pcm_s16le_wav",
+      "loop_frames": null,
+      "scope": "oneshot",
+      "priority": "P0",
+      "sha256": "63b1658b96eaac56570089c6e852143cceb075a130ba032405377317bf7f9dc6",
+      "production": "new_original_synthesis"
+    },
+    "SFX11": {
+      "id": "SFX11",
+      "name": "金币收付",
+      "path": "res://audio/wheat_journey/SFX11_coins.wav",
+      "kind": "sfx",
+      "bus": "UI",
+      "volume_db": 0,
+      "loop": false,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 0.37,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "format": "pcm_s16le_wav",
+      "loop_frames": null,
+      "scope": "oneshot",
+      "priority": "P0",
+      "sha256": "5391ca87f88ee35eaa460ac4728b7c02a36344d61daf1537227fe31e5b3b1918",
+      "production": "new_original_synthesis"
+    },
+    "SFX13": {
+      "id": "SFX13",
+      "name": "闭睁眼/休整转场",
+      "path": "res://audio/wheat_journey/SFX13_eyelid_transition.wav",
+      "kind": "sfx",
+      "bus": "SFX",
+      "volume_db": 0,
+      "loop": false,
+      "loop_offset_seconds": 0,
+      "duration_seconds": 0.61,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "format": "pcm_s16le_wav",
+      "loop_frames": null,
+      "scope": "oneshot",
+      "priority": "P0",
+      "sha256": "eaf4bda29dd7362f6ec3cc2d5a3c277b2cdfc998ca8dfbb0f69a4faafc56f193",
+      "production": "new_original_synthesis"
+    }
+  },
+  "bindings": [
+    {
+      "binding_key": "music.menu",
+      "asset_id": "BGM_MENU",
+      "action": "global_loop_on",
+      "dedupe_or_scope_key": "menu_mode",
+      "call_when": "主菜单界面播放《第一束麦光》。进入游戏时淡出。"
+    },
+    {
+      "binding_key": "music.session",
+      "asset_id": "BGM01",
+      "action": "global_loop_on",
+      "dedupe_or_scope_key": "session_id",
+      "call_when": "进入建档/童年/旅途后播放《暮光写给风》，跨年度、站点、暂停菜单不重启。"
+    },
+    {
+      "binding_key": "music.duck",
+      "asset_id": "BGM01",
+      "action": "global_duck",
+      "dedupe_or_scope_key": "visual_state_id",
+      "call_when": "实际休息、表白、濒死闭睁眼及正式对话期间轻降音乐（-5dB）；完成后恢复。"
+    },
+    {
+      "binding_key": "region.outdoor",
+      "asset_id": "AMB01",
+      "action": "global_region_loop",
+      "dedupe_or_scope_key": "actual_region_id",
+      "call_when": "实际户外行路/篝火环境开启。"
+    },
+    {
+      "binding_key": "region.town",
+      "asset_id": "AMB04",
+      "action": "global_region_loop",
+      "dedupe_or_scope_key": "actual_region_id",
+      "call_when": "进入真实城镇区时开启，离城镇时1.5秒淡出。"
+    },
+    {
+      "binding_key": "world.water",
+      "asset_id": "AMB02",
+      "action": "world_loop_3d",
+      "dedupe_or_scope_key": "actual_water_anchor_uid",
+      "call_when": "现有溪流/瀑布/泉眼空间锚点挂载单声道3D循环。"
+    },
+    {
+      "binding_key": "world.campfire",
+      "asset_id": "AMB03",
+      "action": "world_loop_3d",
+      "dedupe_or_scope_key": "actual_fire_anchor_uid",
+      "call_when": "实际普通篝火火焰/营地空间锚存在时挂载单声道3D循环。"
+    },
+    {
+      "binding_key": "commit.item_fall",
+      "asset_id": "SFX07",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+drop_txn_uid+item_uid"
+    },
+    {
+      "binding_key": "commit.item_discard",
+      "asset_id": "SFX07",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+discard_txn_uid+item_uid"
+    },
+    {
+      "binding_key": "commit.craft",
+      "asset_id": "SFX10",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+craft_txn_uid"
+    },
+    {
+      "binding_key": "commit.disassemble",
+      "asset_id": "SFX10",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+disassemble_txn_uid"
+    },
+    {
+      "binding_key": "commit.npc_craft",
+      "asset_id": "SFX10",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+npc_craft_txn_uid"
+    },
+    {
+      "binding_key": "commit.buy",
+      "asset_id": "SFX11",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+market_txn_uid"
+    },
+    {
+      "binding_key": "commit.sell",
+      "asset_id": "SFX11",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+market_txn_uid"
+    },
+    {
+      "binding_key": "commit.town_rest_fee",
+      "asset_id": "SFX11",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+rest_txn_uid"
+    },
+    {
+      "binding_key": "commit.town_stroll_fee",
+      "asset_id": "SFX11",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+stroll_txn_uid"
+    },
+    {
+      "binding_key": "commit.warehouse_upgrade",
+      "asset_id": "SFX11",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+warehouse_upgrade_txn_uid"
+    },
+    {
+      "binding_key": "commit.moneybag_pickup",
+      "asset_id": "SFX11",
+      "action": "oneshot_commit",
+      "dedupe_or_scope_key": "run_id+moneybag_txn_uid"
+    },
+    {
+      "binding_key": "transition.rest",
+      "asset_id": "SFX13",
+      "action": "oneshot_visual",
+      "dedupe_or_scope_key": "run_id+rest_txn_uid"
+    },
+    {
+      "binding_key": "transition.confession",
+      "asset_id": "SFX13",
+      "action": "oneshot_visual",
+      "dedupe_or_scope_key": "run_id+confession_txn_uid"
+    },
+    {
+      "binding_key": "transition.death_rescue",
+      "asset_id": "SFX13",
+      "action": "oneshot_visual",
+      "dedupe_or_scope_key": "run_id+death_txn_uid"
+    }
+  ]
+}
