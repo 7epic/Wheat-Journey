@@ -42,24 +42,42 @@
 
 ---
 
-## 下载与运行
+## 运行说明
 
-### 直接游玩（Windows 独立可执行版）
-- 前往 [**Releases (v1.0)**](https://github.com/7epic/Wheat-Journey/releases/tag/v1.0) 下载 **`Wheat-Journey-v1.0-win64.exe`**（页面显示为 `麦穗之旅 v1.0 (Windows x64)`，独立单文件，双击即可运行，无需安装 Godot）。
+> 本作品为 **PC 单机离线游戏**，无需联网，无需配置任何外部服务、数据库或 API Key，也无需额外安装第三方依赖。
 
-### 从源码运行（Godot 编辑器）
-- **引擎版本**：Godot Engine **4.7.2-stable**（Forward+ / Jolt Physics，Windows 推荐 D3D12）
-- **启动步骤**：
-  1. 克隆仓库：
-     ```bash
-     git clone https://github.com/7epic/Wheat-Journey.git
-     ```
-  2. 用 Godot 4.7.2 打开根目录的 `project.godot`。
-  3. 等待首次资源导入完成后，按 **F5** 运行主场景 `scenes/main.tscn`。
-- **独立调试场景**（编辑器中打开后按 **F6**）：
-  - `scenes/travelers.tscn`：双人动作与角色模型独立预览（数字键 1–7 切换动作）
-  - `scenes/field_items.tscn`：道具与 2D 物理背包独立验收场景（1/2/3 切换三档背包，F3 查看碰撞）
-  - `scenes/art_benchmark_summer.tscn`：夏季手绘美术标杆场景
+### 运行环境要求
+- **操作系统**：Windows 10 / 11（64 位）
+- **显卡**：支持 DirectX 12（Windows 默认）或 Vulkan 的独立显卡 / 核显
+- **推荐分辨率**：1920 × 1080（支持窗口化与全屏切换）
+
+### 方式一：直接运行 Windows 可执行版（推荐试玩）
+1. 前往本仓库 [**Releases (v1.0)**](https://github.com/7epic/Wheat-Journey/releases/tag/v1.0) 页面。
+2. 下载附件 **`Wheat-Journey-v1.0-win64.exe`**（页面显示为 `麦穗之旅 v1.0 (Windows x64)`，独立单文件，无需安装 Godot）。
+3. 双击即可启动游玩；若首次运行弹出 Windows Defender SmartScreen 提示，点击「**更多信息**」→「**仍要运行**」即可（因个人独立作品未购置商业代码签名证书）。
+
+### 方式二：从源码运行（Godot 编辑器）
+1. **安装引擎**：前往 [Godot 官网](https://godotengine.org/download) 下载 **Godot Engine 4.7.2-stable（标准版 / GDScript，无需 .NET）**。
+2. **获取源码**：
+   ```bash
+   git clone https://github.com/7epic/Wheat-Journey.git
+   ```
+3. **打开与导入**：启动 Godot 4.7.2，点击「导入」并选择仓库根目录下的 `project.godot`。首次打开会自动生成 `.godot/` 资源导入缓存（约需 10–30 秒），等待右下角导入进度条完成。
+4. **运行游戏**：按 **F5**（或点击右上角运行按钮）启动主场景 `scenes/main.tscn`。
+5. **命令行启动（可选）**：
+   ```bash
+   # 先执行一次无头资源导入，再启动游戏（请将 godot 替换为本机可执行文件路径）
+   godot --headless --import --quit --path .
+   godot --path .
+   ```
+
+### 独立调试与预览场景（编辑器内按 F6）
+- `scenes/travelers.tscn`：双人动作与角色模型独立预览（数字键 `1–7` 切换动作）
+- `scenes/field_items.tscn`：道具与 2D 物理背包独立验收场景（`1/2/3` 切换三档背包，`F3` 查看碰撞）
+- `scenes/art_benchmark_summer.tscn`：夏季手绘美术标杆场景
+
+### 存档位置
+- 存档与画面/音量设置默认保存在 Godot 用户目录（Windows 下通常为 `%APPDATA%\Godot\app_userdata\麦穗之旅\`），游戏内也支持多槽位存/读档与文本导入/导出。
 
 ---
 
@@ -114,3 +132,4 @@ godot --headless --fixed-fps 60 --path . --script res://tests/field_visit_smoke.
 ## 说明
 
 - 本地构建产物（`*.exe` / `*.pck`）、引擎导入缓存（`.godot/`）、大型 Blender 工程源文件（`assets/3d/sources/`、`assets/travelers/source/`）及本地录屏验证目录（`qa/`）均通过 `.gitignore` 排除，以保持源码仓库轻量；可直接游玩的 Windows 可执行版请前往 [Releases](https://github.com/7epic/Wheat-Journey/releases) 下载。
+- `addons/` 目录仅包含开发阶段使用的 Godot 编辑器辅助插件，游戏本体运行完全离线，不依赖外部网络或接口。
