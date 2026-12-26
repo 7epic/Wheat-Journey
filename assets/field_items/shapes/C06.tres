@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FieldFootprint" format=3]
+
+[ext_resource type="Script" path="res://data/types/field_footprint.gd" id="1"]
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_0"]
+points = PackedVector2Array(-14.230, -59.124, -9.101, -58.738, -8.828, -52.735, -12.149, -45.957)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_1"]
+points = PackedVector2Array(-12.149, -45.957, -4.490, -45.720, -25.797, -40.424, -22.870, -44.704)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_2"]
+points = PackedVector2Array(15.780, -46.500, 20.243, -42.296, 20.518, 52.912, 18.959, 56.237, 15.537, 57.928, -21.599, 59.020, -25.523, 55.359, -25.797, -40.424, -4.490, -45.720)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_3"]
+points = PackedVector2Array(37.746, -29.486, 34.407, -27.069, 36.158, -38.598)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_4"]
+points = PackedVector2Array(43.680, -53.436, 46.700, -42.945, 47.133, -27.566, 40.466, -27.098, 37.746, -29.486, 36.158, -38.598, 40.388, -47.754)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_5"]
+points = PackedVector2Array(13.870, -70.992, 27.199, -67.456, 40.096, -58.757, 31.728, -59.568, 19.321, -64.950)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_6"]
+points = PackedVector2Array(3.483, -71.287, 3.778, -66.292, -5.410, -63.646, -7.083, -68.585)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_7"]
+points = PackedVector2Array(3.483, -71.287, 13.870, -70.992, 19.321, -64.950, 3.778, -66.292)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_8"]
+points = PackedVector2Array(40.096, -58.757, 43.680, -53.436, 40.388, -47.754, 36.869, -55.184)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_9"]
+points = PackedVector2Array(-12.149, -45.957, -8.828, -52.735, -4.490, -45.720)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_10"]
+points = PackedVector2Array(36.869, -55.184, 31.728, -59.568, 40.096, -58.757)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_11"]
+points = PackedVector2Array(-7.083, -68.585, -5.410, -63.646, -9.101, -58.738, -14.230, -59.124)
+
+[resource]
+script = ExtResource("1")
+item_id = "C06"
+image_path = "res://assets/field_items/icons/C06.png"
+anchor_px = Vector2(216.084, 278.274)
+visible_size = Vector2(73.263, 130.000)
+sprite_scale = 0.27542373
+parts = Array[ConvexPolygonShape2D]([SubResource("hull_0"), SubResource("hull_1"), SubResource("hull_2"), SubResource("hull_3"), SubResource("hull_4"), SubResource("hull_5"), SubResource("hull_6"), SubResource("hull_7"), SubResource("hull_8"), SubResource("hull_9"), SubResource("hull_10"), SubResource("hull_11")])

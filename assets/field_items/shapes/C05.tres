@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FieldFootprint" format=3]
+
+[ext_resource type="Script" path="res://data/types/field_footprint.gd" id="1"]
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_0"]
+points = PackedVector2Array(-29.844, -43.546, -29.317, -33.014, -32.647, -35.593, -33.587, -39.868)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_1"]
+points = PackedVector2Array(-26.418, -26.771, -27.974, -18.700, -28.776, -24.183)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_2"]
+points = PackedVector2Array(26.846, -19.794, 31.724, -15.479, 39.659, 4.924, 39.096, 25.359, 33.219, 36.605, 13.929, 42.585, -8.538, 43.557, -24.372, 40.152, -32.094, 35.972, -35.125, 30.188, -40.717, 6.699, -27.974, -18.700)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_3"]
+points = PackedVector2Array(11.019, -46.182, 23.070, -44.487, 30.248, -41.302, 31.199, -36.864, 24.139, -26.375)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_4"]
+points = PackedVector2Array(-15.256, -46.190, -26.418, -26.771, -29.317, -33.014, -29.844, -43.546)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_5"]
+points = PackedVector2Array(-15.256, -46.190, 11.019, -46.182, 24.139, -26.375, 26.846, -19.794, -27.974, -18.700, -26.418, -26.771)
+
+[resource]
+script = ExtResource("1")
+item_id = "C05"
+image_path = "res://assets/field_items/icons/C05.png"
+anchor_px = Vector2(259.392, 263.905)
+visible_size = Vector2(80.106, 90.000)
+sprite_scale = 0.19027484
+parts = Array[ConvexPolygonShape2D]([SubResource("hull_0"), SubResource("hull_1"), SubResource("hull_2"), SubResource("hull_3"), SubResource("hull_4"), SubResource("hull_5")])

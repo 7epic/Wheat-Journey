@@ -1,0 +1,83 @@
+{
+  "schema": "wheat_love_art_index_v1",
+  "phase": "P0_Summer_Benchmark",
+  "unit_scale": "1.0 unit = 1.0 meter (item config cm * 0.01)",
+  "coordinate_convention": {
+    "up": "+Y",
+    "character_forward": "-Z",
+    "character_origin": "sole_center_y0",
+    "packed_item_origin": "bounds_center",
+    "world_pickup_origin": "ground_base_y0"
+  },
+  "environment": [
+    { "id": "env_tree_broadleaf_01", "path": "res://assets/3d/env/env_tree_broadleaf_01.glb", "source": "res://assets/3d/sources/env/env_tree_broadleaf_01.blend", "tris": 1065, "material_family": "bark_foliage_vc" },
+    { "id": "env_tree_broadleaf_02", "path": "res://assets/3d/env/env_tree_broadleaf_02.glb", "source": "res://assets/3d/sources/env/env_tree_broadleaf_02.blend", "tris": 957, "material_family": "bark_foliage_vc" },
+    { "id": "env_tree_broadleaf_03", "path": "res://assets/3d/env/env_tree_broadleaf_03.glb", "source": "res://assets/3d/sources/env/env_tree_broadleaf_03.blend", "tris": 717, "material_family": "bark_foliage_vc" },
+    { "id": "env_tree_pine_01", "path": "res://assets/3d/env/env_tree_pine_01.glb", "source": "res://assets/3d/sources/env/env_tree_pine_01.blend", "tris": 471, "material_family": "bark_foliage_vc" },
+    { "id": "env_tree_pine_02", "path": "res://assets/3d/env/env_tree_pine_02.glb", "source": "res://assets/3d/sources/env/env_tree_pine_02.blend", "tris": 441, "material_family": "bark_foliage_vc" },
+    { "id": "env_tree_pine_03", "path": "res://assets/3d/env/env_tree_pine_03.glb", "source": "res://assets/3d/sources/env/env_tree_pine_03.blend", "tris": 377, "material_family": "bark_foliage_vc" },
+    { "id": "env_rock_01", "path": "res://assets/3d/env/env_rock_01.glb", "source": "res://assets/3d/sources/env/env_rock_01.blend", "tris": 240, "material_family": "rock_vc" },
+    { "id": "env_rock_02", "path": "res://assets/3d/env/env_rock_02.glb", "source": "res://assets/3d/sources/env/env_rock_02.blend", "tris": 160, "material_family": "rock_vc" },
+    { "id": "env_rock_03", "path": "res://assets/3d/env/env_rock_03.glb", "source": "res://assets/3d/sources/env/env_rock_03.blend", "tris": 240, "material_family": "rock_vc" },
+    { "id": "env_bush_01", "path": "res://assets/3d/env/env_bush_01.glb", "source": "res://assets/3d/sources/env/env_bush_01.blend", "tris": 320, "material_family": "foliage_vc" },
+    { "id": "env_signpost_01", "path": "res://assets/3d/env/env_signpost_01.glb", "source": "res://assets/3d/sources/env/env_signpost_01.blend", "tris": 204, "material_family": "wood_rock_vc" },
+    { "id": "env_grass_01", "path": "res://assets/3d/env/env_grass_01.glb", "source": "res://assets/3d/sources/env/env_grass_01.blend", "tris": 55, "material_family": "foliage_wind" },
+    { "id": "env_grass_02", "path": "res://assets/3d/env/env_grass_02.glb", "source": "res://assets/3d/sources/env/env_grass_02.blend", "tris": 70, "material_family": "foliage_wind" },
+    { "id": "env_grass_03", "path": "res://assets/3d/env/env_grass_03.glb", "source": "res://assets/3d/sources/env/env_grass_03.blend", "tris": 40, "material_family": "foliage_wind" },
+    { "id": "env_wildflower_01", "path": "res://assets/3d/env/env_wildflower_01.glb", "source": "res://assets/3d/sources/env/env_wildflower_01.blend", "tris": 323, "material_family": "foliage_wind" },
+    { "id": "env_wheat_01", "path": "res://assets/3d/env/env_wheat_01.glb", "source": "res://assets/3d/sources/env/env_wheat_01.blend", "tris": 945, "material_family": "wheat_wind" },
+    { "id": "env_wheat_02", "path": "res://assets/3d/env/env_wheat_02.glb", "source": "res://assets/3d/sources/env/env_wheat_02.blend", "tris": 735, "material_family": "wheat_wind" },
+    { "id": "env_ridge_near", "path": "res://assets/3d/env/env_ridge_near.glb", "source": "res://assets/3d/sources/env/env_ridge_near.blend", "tris": 960, "material_family": "horizon_vc" },
+    { "id": "env_ridge_mid", "path": "res://assets/3d/env/env_ridge_mid.glb", "source": "res://assets/3d/sources/env/env_ridge_mid.blend", "tris": 960, "material_family": "horizon_vc" },
+    { "id": "env_ridge_far", "path": "res://assets/3d/env/env_ridge_far.glb", "source": "res://assets/3d/sources/env/env_ridge_far.blend", "tris": 960, "material_family": "horizon_vc" },
+    { "id": "env_cloud_01", "path": "res://assets/3d/env/env_cloud_01.glb", "source": "res://assets/3d/sources/env/env_cloud_01.blend", "tris": 560, "material_family": "cloud_vc" },
+    { "id": "env_cloud_02", "path": "res://assets/3d/env/env_cloud_02.glb", "source": "res://assets/3d/sources/env/env_cloud_02.blend", "tris": 400, "material_family": "cloud_vc" }
+  ],
+  "characters": [
+    {
+      "id": "char_traveler_player",
+      "path": "res://assets/3d/characters/char_traveler_player.glb",
+      "source": "res://assets/3d/sources/characters/char_traveler_player.blend",
+      "height_m": 1.72,
+      "tris": 29552,
+      "bones": 30,
+      "skeleton_root": "Root",
+      "animations": ["Idle", "Walk"],
+      "walk_speed_mps": 1.1625,
+      "root_motion": false
+    },
+    {
+      "id": "char_traveler_companion",
+      "path": "res://assets/3d/characters/char_traveler_companion.glb",
+      "source": "res://assets/3d/sources/characters/char_traveler_companion.blend",
+      "height_m": 1.65,
+      "tris": 30824,
+      "bones": 30,
+      "skeleton_root": "Root",
+      "animations": ["Idle", "Walk"],
+      "walk_speed_mps": 1.116,
+      "root_motion": false
+    }
+  ],
+  "items_p0_representative": [
+    { "id": "W01", "name": "清水", "packed_path": "res://assets/3d/items/item_W01.glb", "world_pickup_path": "res://assets/3d/items/pickup_W01_world.glb", "packed_cm": [8.0, 8.0, 15.0], "collision": "convex_single" },
+    { "id": "W02", "name": "野果", "packed_path": "res://assets/3d/items/item_W02.glb", "world_pickup_path": "res://assets/3d/items/pickup_W02_world.glb", "packed_cm": [7.0, 7.0, 7.0], "collision": "convex_single" },
+    { "id": "P09", "name": "麦穗", "packed_path": "res://assets/3d/items/item_P09.glb", "world_pickup_path": "res://assets/3d/items/pickup_P09_world.glb", "packed_cm": [18.0, 6.0, 5.0], "collision": "convex_single" },
+    { "id": "M01", "name": "木枝", "packed_path": "res://assets/3d/items/item_M01.glb", "world_pickup_path": "res://assets/3d/items/pickup_M01_world.glb", "packed_cm": [24.0, 3.5, 3.5], "collision": "capsule_x" },
+    { "id": "M02", "name": "石料", "packed_path": "res://assets/3d/items/item_M02.glb", "world_pickup_path": "res://assets/3d/items/pickup_M02_world.glb", "packed_cm": [8.0, 7.0, 6.0], "collision": "convex_single" },
+    { "id": "M03", "name": "植物纤维", "packed_path": "res://assets/3d/items/item_M03.glb", "world_pickup_path": "res://assets/3d/items/pickup_M03_world.glb", "packed_cm": [9.0, 7.0, 5.0], "collision": "convex_single" },
+    {
+      "id": "E09",
+      "name": "小布皮背包",
+      "folded_path": "res://assets/3d/items/item_E09_folded.glb",
+      "open_path": "res://assets/3d/items/item_E09_open.glb",
+      "worn_path": "res://assets/3d/items/item_E09_worn.glb",
+      "folded_cm": [21.0, 14.0, 7.0],
+      "open_outer_cm": [34.0, 23.0, 33.0],
+      "open_inner_cm": [30.0, 19.0, 29.0],
+      "open_mouth_cm": [29.0, 18.0],
+      "collision": "box_folded_or_5wall_open_container"
+    },
+    { "id": "E07", "name": "耐走鞋", "packed_path": "res://assets/3d/items/item_E07_folded.glb", "packed_cm": [20.0, 13.0, 9.0], "collision": "convex_double" }
+  ]
+}

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="FieldFootprint" format=3]
+
+[ext_resource type="Script" path="res://data/types/field_footprint.gd" id="1"]
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_0"]
+points = PackedVector2Array(-82.812, -76.110, -70.020, -74.872, -96.076, -43.407, -87.938, -72.236)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_1"]
+points = PackedVector2Array(-45.156, -90.681, -28.804, -90.247, -14.166, -88.209, -79.276, -14.678, -96.076, -43.407, -70.020, -74.872)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_2"]
+points = PackedVector2Array(-14.166, -88.209, 18.211, -86.417, 33.792, -83.139, 81.319, -51.381, 89.291, -33.903, 89.753, -21.865, 81.319, 13.805, 30.491, 99.103, -61.296, 89.347, -75.067, 82.339, -79.276, 71.345, -79.276, -14.678)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_3"]
+points = PackedVector2Array(81.319, 13.805, 80.371, 68.150, 75.273, 78.375, 56.297, 93.805, 50.778, 96.888, 30.491, 99.103)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_4"]
+points = PackedVector2Array(33.792, -83.139, 67.756, -79.700, 77.852, -73.883, 81.302, -65.424, 81.319, -51.381)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_5"]
+points = PackedVector2Array(1.582, -111.207, 18.305, -104.873, 10.244, -95.646, 2.302, -98.461)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_6"]
+points = PackedVector2Array(1.582, -111.207, 2.302, -98.461, -9.079, -97.005, -12.477, -109.013)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_7"]
+points = PackedVector2Array(-12.477, -109.013, -9.079, -97.005, -14.166, -88.209, -28.804, -90.247, -19.617, -104.586)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_8"]
+points = PackedVector2Array(18.305, -104.873, 25.108, -98.837, 33.792, -83.139, 18.211, -86.417, 10.244, -95.646)
+
+[resource]
+script = ExtResource("1")
+item_id = "E09"
+image_path = "res://assets/field_items/icons/E09.png"
+anchor_px = Vector2(263.198, 269.132)
+visible_size = Vector2(185.581, 210.000)
+sprite_scale = 0.44397463
+parts = Array[ConvexPolygonShape2D]([SubResource("hull_0"), SubResource("hull_1"), SubResource("hull_2"), SubResource("hull_3"), SubResource("hull_4"), SubResource("hull_5"), SubResource("hull_6"), SubResource("hull_7"), SubResource("hull_8")])

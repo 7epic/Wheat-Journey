@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="FieldFootprint" format=3]
+
+[ext_resource type="Script" path="res://data/types/field_footprint.gd" id="1"]
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_0"]
+points = PackedVector2Array(-56.558, -52.641, -40.694, -50.783, -46.247, -38.078, -64.215, -26.781)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_1"]
+points = PackedVector2Array(-46.247, -38.078, -44.484, -36.276, -63.522, 14.932, -67.054, 5.275, -72.398, -12.012, -67.789, -23.383, -64.215, -26.781)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_2"]
+points = PackedVector2Array(-72.398, -12.012, -67.054, 5.275, -71.084, -0.089)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_3"]
+points = PackedVector2Array(-67.054, 5.275, -63.522, 14.932, -66.773, 11.753)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_4"]
+points = PackedVector2Array(-63.522, 14.932, -58.846, 28.351, -63.272, 21.898)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_5"]
+points = PackedVector2Array(-58.846, 28.351, -55.710, 37.013, -59.257, 33.474)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_6"]
+points = PackedVector2Array(-42.849, 59.856, -51.352, 55.856, -55.710, 37.013)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_7"]
+points = PackedVector2Array(-1.170, -42.627, 40.451, -39.401, 61.158, -29.960, 69.906, -22.116, 70.995, -5.008, 67.503, 6.295, 55.874, 39.323, 41.979, 61.229, 34.953, 67.198, 12.592, 71.573, -14.865, 71.244, -24.096, 67.496, -42.849, 59.856, -55.710, 37.013, -58.846, 28.351, -63.522, 14.932, -44.484, -36.276, -31.276, -39.922)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_8"]
+points = PackedVector2Array(-42.849, 59.856, -24.096, 67.496, -36.528, 66.187)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_9"]
+points = PackedVector2Array(41.979, 61.229, 52.132, 50.112, 50.976, 57.758)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_10"]
+points = PackedVector2Array(55.874, 39.323, 56.233, 45.334, 52.132, 50.112, 41.979, 61.229)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_11"]
+points = PackedVector2Array(55.874, 39.323, 59.642, 28.572, 59.977, 34.493)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_12"]
+points = PackedVector2Array(59.642, 28.572, 63.670, 16.952, 64.044, 23.307)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_13"]
+points = PackedVector2Array(63.670, 16.952, 67.503, 6.295, 68.069, 11.768)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_14"]
+points = PackedVector2Array(67.503, 6.295, 70.995, -5.008, 71.841, 0.934)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_15"]
+points = PackedVector2Array(70.995, -5.008, 69.906, -22.116, 73.605, -11.868)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_16"]
+points = PackedVector2Array(20.726, -82.892, 32.931, -74.735, 19.249, -64.941, 6.807, -71.036)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_17"]
+points = PackedVector2Array(0.641, -88.721, 20.726, -82.892, 6.807, -71.036, -6.088, -73.127)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_18"]
+points = PackedVector2Array(-22.291, -85.967, -19.879, -70.172, -30.659, -63.545, -45.596, -69.756, -32.811, -80.857)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_19"]
+points = PackedVector2Array(-45.596, -69.756, -30.659, -63.545, -40.694, -50.783, -56.558, -52.641)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_20"]
+points = PackedVector2Array(32.931, -74.735, 48.457, -57.521, 31.678, -53.484, 19.249, -64.941)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_21"]
+points = PackedVector2Array(48.457, -57.521, 61.158, -29.960, 40.451, -39.401, 31.678, -53.484)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_22"]
+points = PackedVector2Array(0.641, -88.721, -6.088, -73.127, -19.879, -70.172, -22.291, -85.967)
+
+[resource]
+script = ExtResource("1")
+item_id = "C04"
+image_path = "res://assets/field_items/icons/C04.png"
+anchor_px = Vector2(254.337, 281.283)
+visible_size = Vector2(145.763, 160.000)
+sprite_scale = 0.33898305
+parts = Array[ConvexPolygonShape2D]([SubResource("hull_0"), SubResource("hull_1"), SubResource("hull_2"), SubResource("hull_3"), SubResource("hull_4"), SubResource("hull_5"), SubResource("hull_6"), SubResource("hull_7"), SubResource("hull_8"), SubResource("hull_9"), SubResource("hull_10"), SubResource("hull_11"), SubResource("hull_12"), SubResource("hull_13"), SubResource("hull_14"), SubResource("hull_15"), SubResource("hull_16"), SubResource("hull_17"), SubResource("hull_18"), SubResource("hull_19"), SubResource("hull_20"), SubResource("hull_21"), SubResource("hull_22")])

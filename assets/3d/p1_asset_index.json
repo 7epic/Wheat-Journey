@@ -1,0 +1,50 @@
+{
+  "schema": "wheat_love_art_index_v1",
+  "phase": "P1_Environment_Seasons_Atmosphere",
+  "unit_scale": "1.0 unit = 1.0 meter",
+  "coordinate_convention": {
+    "up": "+Y",
+    "road_forward": "-Z",
+    "env_origin": "ground_base_y0"
+  },
+  "summary": {
+    "p0_env_reused": 22,
+    "p1_env_added": 27,
+    "total_formal_env_assets": 49,
+    "shaders": [
+      "res://assets/shaders/stylized_summer_terrain.gdshader",
+      "res://assets/shaders/stylized_summer_foliage.gdshader",
+      "res://assets/shaders/stylized_creek_water.gdshader"
+    ],
+    "seasonal_particles": "visual_only_lightweight_gpu_particles_no_gameplay_effect"
+  },
+  "environment_p1_added": [
+    { "id": "env_tree_maple_01", "category": "tree_species_3", "path": "res://assets/3d/env/env_tree_maple_01.glb", "source": "res://assets/3d/sources/env/env_tree_maple_01.blend", "tris": 687, "material_family": "bark_maple_vc", "seasons": ["spring", "summer", "autumn"] },
+    { "id": "env_tree_maple_02", "category": "tree_species_3", "path": "res://assets/3d/env/env_tree_maple_02.glb", "source": "res://assets/3d/sources/env/env_tree_maple_02.blend", "tris": 815, "material_family": "bark_maple_vc", "seasons": ["spring", "summer", "autumn"] },
+    { "id": "env_tree_maple_03", "category": "tree_species_3", "path": "res://assets/3d/env/env_tree_maple_03.glb", "source": "res://assets/3d/sources/env/env_tree_maple_03.blend", "tris": 687, "material_family": "bark_maple_vc", "seasons": ["spring", "summer", "autumn"] },
+    { "id": "env_tree_winter_bare_01", "category": "tree_winter_bare", "path": "res://assets/3d/env/env_tree_winter_bare_01.glb", "source": "res://assets/3d/sources/env/env_tree_winter_bare_01.blend", "tris": 647, "material_family": "bark_winter_snow_vc", "seasons": ["winter"] },
+    { "id": "env_tree_winter_bare_02", "category": "tree_winter_bare", "path": "res://assets/3d/env/env_tree_winter_bare_02.glb", "source": "res://assets/3d/sources/env/env_tree_winter_bare_02.blend", "tris": 647, "material_family": "bark_winter_snow_vc", "seasons": ["winter"] },
+    { "id": "env_bush_02", "category": "bush", "path": "res://assets/3d/env/env_bush_02.glb", "source": "res://assets/3d/sources/env/env_bush_02.blend", "tris": 258, "material_family": "foliage_vc", "seasons": ["all"] },
+    { "id": "env_bush_03", "category": "bush", "path": "res://assets/3d/env/env_bush_03.glb", "source": "res://assets/3d/sources/env/env_bush_03.blend", "tris": 600, "material_family": "foliage_vc", "seasons": ["all"] },
+    { "id": "env_bush_04", "category": "bush", "path": "res://assets/3d/env/env_bush_04.glb", "source": "res://assets/3d/sources/env/env_bush_04.blend", "tris": 320, "material_family": "foliage_vc", "seasons": ["all"] },
+    { "id": "env_grass_04", "category": "groundcover_grass", "path": "res://assets/3d/env/env_grass_04.glb", "source": "res://assets/3d/sources/env/env_grass_04.blend", "tris": 65, "material_family": "foliage_wind", "seasons": ["spring", "summer", "autumn"] },
+    { "id": "env_wildflower_02", "category": "groundcover_flower", "path": "res://assets/3d/env/env_wildflower_02.glb", "source": "res://assets/3d/sources/env/env_wildflower_02.blend", "tris": 751, "material_family": "foliage_wind", "seasons": ["summer"] },
+    { "id": "env_wildflower_03", "category": "groundcover_flower", "path": "res://assets/3d/env/env_wildflower_03.glb", "source": "res://assets/3d/sources/env/env_wildflower_03.blend", "tris": 888, "material_family": "foliage_wind", "seasons": ["spring"] },
+    { "id": "env_wildflower_04", "category": "groundcover_flower", "path": "res://assets/3d/env/env_wildflower_04.glb", "source": "res://assets/3d/sources/env/env_wildflower_04.blend", "tris": 888, "material_family": "foliage_wind", "seasons": ["autumn"] },
+    { "id": "env_rock_04", "category": "rock", "path": "res://assets/3d/env/env_rock_04.glb", "source": "res://assets/3d/sources/env/env_rock_04.blend", "tris": 80, "material_family": "rock_vc", "seasons": ["all"] },
+    { "id": "env_rock_05", "category": "rock", "path": "res://assets/3d/env/env_rock_05.glb", "source": "res://assets/3d/sources/env/env_rock_05.blend", "tris": 240, "material_family": "rock_vc", "seasons": ["all"] },
+    { "id": "env_rock_06", "category": "rock", "path": "res://assets/3d/env/env_rock_06.glb", "source": "res://assets/3d/sources/env/env_rock_06.blend", "tris": 160, "material_family": "rock_vc", "seasons": ["all"] },
+    { "id": "env_terrain_rockbank_01", "category": "terrain_block", "path": "res://assets/3d/env/env_terrain_rockbank_01.glb", "source": "res://assets/3d/sources/env/env_terrain_rockbank_01.blend", "tris": 240, "material_family": "terrain_block_vc", "seasons": ["all"] },
+    { "id": "env_terrain_hillock_01", "category": "terrain_block", "path": "res://assets/3d/env/env_terrain_hillock_01.glb", "source": "res://assets/3d/sources/env/env_terrain_hillock_01.blend", "tris": 320, "material_family": "terrain_block_vc", "seasons": ["all"] },
+    { "id": "env_terrain_bank_01", "category": "terrain_block", "path": "res://assets/3d/env/env_terrain_bank_01.glb", "source": "res://assets/3d/sources/env/env_terrain_bank_01.blend", "tris": 240, "material_family": "terrain_block_vc", "seasons": ["all"] },
+    { "id": "env_terrain_bridge_01", "category": "terrain_block", "path": "res://assets/3d/env/env_terrain_bridge_01.glb", "source": "res://assets/3d/sources/env/env_terrain_bridge_01.blend", "tris": 348, "material_family": "wood_rock_vc", "seasons": ["all"] },
+    { "id": "env_terrain_creekbank_01", "category": "terrain_block", "path": "res://assets/3d/env/env_terrain_creekbank_01.glb", "source": "res://assets/3d/sources/env/env_terrain_creekbank_01.blend", "tris": 120, "material_family": "rock_vc", "seasons": ["all"] },
+    { "id": "env_water_reed_01", "category": "water_prop", "path": "res://assets/3d/env/env_water_reed_01.glb", "source": "res://assets/3d/sources/env/env_water_reed_01.blend", "tris": 270, "material_family": "foliage_wind", "seasons": ["all"] },
+    { "id": "env_water_stones_01", "category": "water_prop", "path": "res://assets/3d/env/env_water_stones_01.glb", "source": "res://assets/3d/sources/env/env_water_stones_01.blend", "tris": 400, "material_family": "rock_vc", "seasons": ["all"] },
+    { "id": "env_water_bank_01", "category": "water_surface", "path": "res://assets/3d/env/env_water_bank_01.glb", "source": "res://assets/3d/sources/env/env_water_bank_01.blend", "tris": 224, "material_family": "water_shader", "seasons": ["all", "winter_frozen"] },
+    { "id": "env_ridge_valley_01", "category": "horizon_ridge", "path": "res://assets/3d/env/env_ridge_valley_01.glb", "source": "res://assets/3d/sources/env/env_ridge_valley_01.blend", "tris": 384, "material_family": "horizon_vc", "seasons": ["all"] },
+    { "id": "env_ridge_peak_01", "category": "horizon_ridge", "path": "res://assets/3d/env/env_ridge_peak_01.glb", "source": "res://assets/3d/sources/env/env_ridge_peak_01.blend", "tris": 448, "material_family": "horizon_vc", "seasons": ["all"] },
+    { "id": "env_cloud_03", "category": "horizon_cloud", "path": "res://assets/3d/env/env_cloud_03.glb", "source": "res://assets/3d/sources/env/env_cloud_03.blend", "tris": 240, "material_family": "cloud_vc", "seasons": ["all"] },
+    { "id": "env_cloud_04", "category": "horizon_cloud", "path": "res://assets/3d/env/env_cloud_04.glb", "source": "res://assets/3d/sources/env/env_cloud_04.blend", "tris": 320, "material_family": "cloud_vc", "seasons": ["all"] }
+  ]
+}

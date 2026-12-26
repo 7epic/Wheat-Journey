@@ -1,0 +1,854 @@
+{
+  "version": "P2-V3-CC0-Studio-Verified",
+  "base_mesh_source": "Blender Studio Human Base Meshes Bundle v1.4.1 (CC0 1.0)",
+  "skeleton": {
+    "bone_count": 73,
+    "animations": [
+      "Idle (180f @ 60fps contrapposto)",
+      "Walk (64f @ 60fps 0.00mm 2-Bone Analytical IK)"
+    ],
+    "sockets": [
+      "Head (upright)",
+      "Neck.01 (upright)",
+      "Backpack (upright)",
+      "Hand.R (tool/staff grip)"
+    ],
+    "skirt_physics_bones": 8,
+    "hair_physics_bones": 5,
+    "face_rig_bones": [
+      "Head",
+      "Jaw",
+      "Eye.L",
+      "Eye.R",
+      "Brow.L",
+      "Brow.R"
+    ]
+  },
+  "age_presets": [
+    {
+      "id": "teen",
+      "age_range": "10-19",
+      "height_scale": "0.86-0.93",
+      "head_scale": "1.04-1.09",
+      "blendshape": "age_teen"
+    },
+    {
+      "id": "young",
+      "age_range": "20-29",
+      "height_scale": "1.00",
+      "head_scale": "1.00",
+      "blendshape": "Basis"
+    },
+    {
+      "id": "middle",
+      "age_range": "30-49",
+      "height_scale": "1.01",
+      "width_scale": "1.01-1.035",
+      "blendshape": "age_middle"
+    },
+    {
+      "id": "elder",
+      "age_range": "50-79",
+      "height_scale": "0.93-0.97",
+      "stoop_bones": [
+        "Spine.01",
+        "Spine.02",
+        "Spine.03",
+        "Neck.01",
+        "Neck.02"
+      ],
+      "silver_hair": true,
+      "age_props": [
+        "equip_elder_scarf",
+        "equip_elder_staff"
+      ],
+      "blendshape": "age_elder"
+    }
+  ],
+  "verification": {
+    "godot_version": "4.7.2-stable Forward+ D3D12",
+    "resolution": "1920x1080",
+    "main_autumn_fps_120f": 232.3,
+    "main_autumn_draw_calls": 548.6,
+    "main_autumn_tris": 619789,
+    "main_autumn_vram_mb": 1552.0,
+    "boot_smoke": "5/5 PASS",
+    "save_compat_test": "18/18 PASS"
+  },
+  "counts": {
+    "bodies": 6,
+    "faces": 20,
+    "hair": 20,
+    "outfits": 20,
+    "equip": 12,
+    "total": 78
+  },
+  "assets": {
+    "bodies": [
+      {
+        "id": "char_body_f_full",
+        "glb": "res://assets/3d/characters/bodies/char_body_f_full.glb",
+        "source_blend": "assets/3d/sources/characters/bodies/char_body_f_full.blend",
+        "size_kb": 1740.7,
+        "height_m": 1.62,
+        "walk_speed_mps": 1.0949,
+        "tris": 9168,
+        "bones": 73
+      },
+      {
+        "id": "char_body_f_med",
+        "glb": "res://assets/3d/characters/bodies/char_body_f_med.glb",
+        "source_blend": "assets/3d/sources/characters/bodies/char_body_f_med.blend",
+        "size_kb": 1740.3,
+        "height_m": 1.63,
+        "walk_speed_mps": 1.1017,
+        "tris": 9168,
+        "bones": 73
+      },
+      {
+        "id": "char_body_f_slim",
+        "glb": "res://assets/3d/characters/bodies/char_body_f_slim.glb",
+        "source_blend": "assets/3d/sources/characters/bodies/char_body_f_slim.blend",
+        "size_kb": 1740.2,
+        "height_m": 1.61,
+        "walk_speed_mps": 1.0882,
+        "tris": 9168,
+        "bones": 73
+      },
+      {
+        "id": "char_body_m_full",
+        "glb": "res://assets/3d/characters/bodies/char_body_m_full.glb",
+        "source_blend": "assets/3d/sources/characters/bodies/char_body_m_full.blend",
+        "size_kb": 1738.6,
+        "height_m": 1.71,
+        "walk_speed_mps": 1.1557,
+        "tris": 9104,
+        "bones": 73
+      },
+      {
+        "id": "char_body_m_med",
+        "glb": "res://assets/3d/characters/bodies/char_body_m_med.glb",
+        "source_blend": "assets/3d/sources/characters/bodies/char_body_m_med.blend",
+        "size_kb": 1737.8,
+        "height_m": 1.74,
+        "walk_speed_mps": 1.176,
+        "tris": 9104,
+        "bones": 73
+      },
+      {
+        "id": "char_body_m_slim",
+        "glb": "res://assets/3d/characters/bodies/char_body_m_slim.glb",
+        "source_blend": "assets/3d/sources/characters/bodies/char_body_m_slim.blend",
+        "size_kb": 1737.8,
+        "height_m": 1.76,
+        "walk_speed_mps": 1.1895,
+        "tris": 9104,
+        "bones": 73
+      }
+    ],
+    "faces": [
+      {
+        "id": "char_face_00",
+        "glb": "res://assets/3d/characters/faces/char_face_00.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_00.blend",
+        "size_kb": 2142.8,
+        "tag": "hero_warm_oval",
+        "skin_hex": "#E8B694",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_00.glb"
+      },
+      {
+        "id": "char_face_01",
+        "glb": "res://assets/3d/characters/faces/char_face_01.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_01.blend",
+        "size_kb": 2163.6,
+        "tag": "hero_gentle_soft",
+        "skin_hex": "#F0C2A4",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_01.glb"
+      },
+      {
+        "id": "char_face_02",
+        "glb": "res://assets/3d/characters/faces/char_face_02.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_02.blend",
+        "size_kb": 2109.9,
+        "tag": "sturdy_square",
+        "skin_hex": "#DFA886",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_02.glb"
+      },
+      {
+        "id": "char_face_03",
+        "glb": "res://assets/3d/characters/faces/char_face_03.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_03.blend",
+        "size_kb": 2166.9,
+        "tag": "freckled_sunny",
+        "skin_hex": "#EEC0A0",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_03.glb"
+      },
+      {
+        "id": "char_face_04",
+        "glb": "res://assets/3d/characters/faces/char_face_04.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_04.blend",
+        "size_kb": 2156.1,
+        "tag": "scholar_calm",
+        "skin_hex": "#E8BC9E",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_04.glb"
+      },
+      {
+        "id": "char_face_05",
+        "glb": "res://assets/3d/characters/faces/char_face_05.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_05.blend",
+        "size_kb": 2112.9,
+        "tag": "almond_bright",
+        "skin_hex": "#DDA985",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_05.glb"
+      },
+      {
+        "id": "char_face_06",
+        "glb": "res://assets/3d/characters/faces/char_face_06.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_06.blend",
+        "size_kb": 2090.9,
+        "tag": "broad_friendly",
+        "skin_hex": "#D19A76",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_06.glb"
+      },
+      {
+        "id": "char_face_07",
+        "glb": "res://assets/3d/characters/faces/char_face_07.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_07.blend",
+        "size_kb": 2164.0,
+        "tag": "serene_grace",
+        "skin_hex": "#F3C8AE",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_07.glb"
+      },
+      {
+        "id": "char_face_08",
+        "glb": "res://assets/3d/characters/faces/char_face_08.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_08.blend",
+        "size_kb": 2098.6,
+        "tag": "weathered_kind",
+        "skin_hex": "#C8926E",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_08.glb"
+      },
+      {
+        "id": "char_face_09",
+        "glb": "res://assets/3d/characters/faces/char_face_09.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_09.blend",
+        "size_kb": 2155.4,
+        "tag": "meadow_cheerful",
+        "skin_hex": "#EBBA9A",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_09.glb"
+      },
+      {
+        "id": "char_face_10",
+        "glb": "res://assets/3d/characters/faces/char_face_10.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_10.blend",
+        "size_kb": 2149.8,
+        "tag": "narrow_poet",
+        "skin_hex": "#E6B99B",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_10.glb"
+      },
+      {
+        "id": "char_face_11",
+        "glb": "res://assets/3d/characters/faces/char_face_11.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_11.blend",
+        "size_kb": 2162.1,
+        "tag": "dreamy_peach",
+        "skin_hex": "#F1C4A8",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_11.glb"
+      },
+      {
+        "id": "char_face_12",
+        "glb": "res://assets/3d/characters/faces/char_face_12.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_12.blend",
+        "size_kb": 2053.7,
+        "tag": "bold_traveler",
+        "skin_hex": "#C28B68",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_12.glb"
+      },
+      {
+        "id": "char_face_13",
+        "glb": "res://assets/3d/characters/faces/char_face_13.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_13.blend",
+        "size_kb": 2124.4,
+        "tag": "warm_round",
+        "skin_hex": "#E0AD8B",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_13.glb"
+      },
+      {
+        "id": "char_face_14",
+        "glb": "res://assets/3d/characters/faces/char_face_14.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_14.blend",
+        "size_kb": 2171.5,
+        "tag": "delicate_ivory",
+        "skin_hex": "#F5CCB4",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_14.glb"
+      },
+      {
+        "id": "char_face_15",
+        "glb": "res://assets/3d/characters/faces/char_face_15.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_15.blend",
+        "size_kb": 2108.3,
+        "tag": "artisan_sunlit",
+        "skin_hex": "#D8A482",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_15.glb"
+      },
+      {
+        "id": "char_face_16",
+        "glb": "res://assets/3d/characters/faces/char_face_16.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_16.blend",
+        "size_kb": 2067.5,
+        "tag": "tranquil_bearded",
+        "skin_hex": "#BE8764",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_16.glb"
+      },
+      {
+        "id": "char_face_17",
+        "glb": "res://assets/3d/characters/faces/char_face_17.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_17.blend",
+        "size_kb": 2100.1,
+        "tag": "hearth_warm",
+        "skin_hex": "#D5A17E",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_17.glb"
+      },
+      {
+        "id": "char_face_18",
+        "glb": "res://assets/3d/characters/faces/char_face_18.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_18.blend",
+        "size_kb": 2163.0,
+        "tag": "lively_youthful",
+        "skin_hex": "#EFC1A2",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_18.glb"
+      },
+      {
+        "id": "char_face_19",
+        "glb": "res://assets/3d/characters/faces/char_face_19.glb",
+        "source_blend": "assets/3d/sources/characters/faces/char_face_19.blend",
+        "size_kb": 2134.5,
+        "tag": "classic_serene",
+        "skin_hex": "#E4B392",
+        "tris": 10456,
+        "path": "res://assets/3d/characters/faces/char_face_19.glb"
+      }
+    ],
+    "hair": [
+      {
+        "id": "char_hair_f_00",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_00.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_00.blend",
+        "size_kb": 975.0,
+        "gender": "f",
+        "idx": 0,
+        "tris": 17488,
+        "path": "res://assets/3d/characters/hair/char_hair_f_00.glb"
+      },
+      {
+        "id": "char_hair_f_01",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_01.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_01.blend",
+        "size_kb": 570.1,
+        "gender": "f",
+        "idx": 1,
+        "tris": 6480,
+        "path": "res://assets/3d/characters/hair/char_hair_f_01.glb"
+      },
+      {
+        "id": "char_hair_f_02",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_02.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_02.blend",
+        "size_kb": 564.7,
+        "gender": "f",
+        "idx": 2,
+        "tris": 6608,
+        "path": "res://assets/3d/characters/hair/char_hair_f_02.glb"
+      },
+      {
+        "id": "char_hair_f_03",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_03.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_03.blend",
+        "size_kb": 871.9,
+        "gender": "f",
+        "idx": 3,
+        "tris": 15536,
+        "path": "res://assets/3d/characters/hair/char_hair_f_03.glb"
+      },
+      {
+        "id": "char_hair_f_04",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_04.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_04.blend",
+        "size_kb": 499.7,
+        "gender": "f",
+        "idx": 4,
+        "tris": 5456,
+        "path": "res://assets/3d/characters/hair/char_hair_f_04.glb"
+      },
+      {
+        "id": "char_hair_f_05",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_05.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_05.blend",
+        "size_kb": 706.2,
+        "gender": "f",
+        "idx": 5,
+        "tris": 11216,
+        "path": "res://assets/3d/characters/hair/char_hair_f_05.glb"
+      },
+      {
+        "id": "char_hair_f_06",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_06.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_06.blend",
+        "size_kb": 569.4,
+        "gender": "f",
+        "idx": 6,
+        "tris": 6736,
+        "path": "res://assets/3d/characters/hair/char_hair_f_06.glb"
+      },
+      {
+        "id": "char_hair_f_07",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_07.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_07.blend",
+        "size_kb": 571.8,
+        "gender": "f",
+        "idx": 7,
+        "tris": 6896,
+        "path": "res://assets/3d/characters/hair/char_hair_f_07.glb"
+      },
+      {
+        "id": "char_hair_f_08",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_08.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_08.blend",
+        "size_kb": 510.4,
+        "gender": "f",
+        "idx": 8,
+        "tris": 5408,
+        "path": "res://assets/3d/characters/hair/char_hair_f_08.glb"
+      },
+      {
+        "id": "char_hair_f_09",
+        "glb": "res://assets/3d/characters/hair/char_hair_f_09.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_f_09.blend",
+        "size_kb": 556.7,
+        "gender": "f",
+        "idx": 9,
+        "tris": 6464,
+        "path": "res://assets/3d/characters/hair/char_hair_f_09.glb"
+      },
+      {
+        "id": "char_hair_m_00",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_00.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_00.blend",
+        "size_kb": 618.7,
+        "gender": "m",
+        "idx": 0,
+        "tris": 7312,
+        "path": "res://assets/3d/characters/hair/char_hair_m_00.glb"
+      },
+      {
+        "id": "char_hair_m_01",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_01.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_01.blend",
+        "size_kb": 550.8,
+        "gender": "m",
+        "idx": 1,
+        "tris": 6032,
+        "path": "res://assets/3d/characters/hair/char_hair_m_01.glb"
+      },
+      {
+        "id": "char_hair_m_02",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_02.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_02.blend",
+        "size_kb": 656.3,
+        "gender": "m",
+        "idx": 2,
+        "tris": 7888,
+        "path": "res://assets/3d/characters/hair/char_hair_m_02.glb"
+      },
+      {
+        "id": "char_hair_m_03",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_03.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_03.blend",
+        "size_kb": 488.0,
+        "gender": "m",
+        "idx": 3,
+        "tris": 4912,
+        "path": "res://assets/3d/characters/hair/char_hair_m_03.glb"
+      },
+      {
+        "id": "char_hair_m_04",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_04.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_04.blend",
+        "size_kb": 559.4,
+        "gender": "m",
+        "idx": 4,
+        "tris": 6256,
+        "path": "res://assets/3d/characters/hair/char_hair_m_04.glb"
+      },
+      {
+        "id": "char_hair_m_05",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_05.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_05.blend",
+        "size_kb": 499.5,
+        "gender": "m",
+        "idx": 5,
+        "tris": 5456,
+        "path": "res://assets/3d/characters/hair/char_hair_m_05.glb"
+      },
+      {
+        "id": "char_hair_m_06",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_06.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_06.blend",
+        "size_kb": 503.1,
+        "gender": "m",
+        "idx": 6,
+        "tris": 5296,
+        "path": "res://assets/3d/characters/hair/char_hair_m_06.glb"
+      },
+      {
+        "id": "char_hair_m_07",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_07.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_07.blend",
+        "size_kb": 556.5,
+        "gender": "m",
+        "idx": 7,
+        "tris": 6256,
+        "path": "res://assets/3d/characters/hair/char_hair_m_07.glb"
+      },
+      {
+        "id": "char_hair_m_08",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_08.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_08.blend",
+        "size_kb": 532.4,
+        "gender": "m",
+        "idx": 8,
+        "tris": 5584,
+        "path": "res://assets/3d/characters/hair/char_hair_m_08.glb"
+      },
+      {
+        "id": "char_hair_m_09",
+        "glb": "res://assets/3d/characters/hair/char_hair_m_09.glb",
+        "source_blend": "assets/3d/sources/characters/hair/char_hair_m_09.blend",
+        "size_kb": 488.5,
+        "gender": "m",
+        "idx": 9,
+        "tris": 5408,
+        "path": "res://assets/3d/characters/hair/char_hair_m_09.glb"
+      }
+    ],
+    "outfits": [
+      {
+        "id": "char_outfit_00",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_00.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_00.blend",
+        "size_kb": 3118.9,
+        "tag": "hero_sage_wheat_coat",
+        "arch": "open_coat",
+        "tris": 25328,
+        "path": "res://assets/3d/characters/outfits/char_outfit_00.glb"
+      },
+      {
+        "id": "char_outfit_01",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_01.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_01.blend",
+        "size_kb": 4025.0,
+        "tag": "hero_terracotta_skirt",
+        "arch": "vest_skirt",
+        "tris": 19280,
+        "path": "res://assets/3d/characters/outfits/char_outfit_01.glb"
+      },
+      {
+        "id": "char_outfit_02",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_02.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_02.blend",
+        "size_kb": 3197.1,
+        "tag": "olive_field_vest",
+        "arch": "vest_pants",
+        "tris": 24380,
+        "path": "res://assets/3d/characters/outfits/char_outfit_02.glb"
+      },
+      {
+        "id": "char_outfit_03",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_03.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_03.blend",
+        "size_kb": 4316.8,
+        "tag": "terracotta_poncho",
+        "arch": "poncho",
+        "tris": 23852,
+        "path": "res://assets/3d/characters/outfits/char_outfit_03.glb"
+      },
+      {
+        "id": "char_outfit_04",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_04.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_04.blend",
+        "size_kb": 3358.3,
+        "tag": "safari_belted_tunic",
+        "arch": "tunic_pants",
+        "tris": 22860,
+        "path": "res://assets/3d/characters/outfits/char_outfit_04.glb"
+      },
+      {
+        "id": "char_outfit_05",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_05.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_05.blend",
+        "size_kb": 4086.5,
+        "tag": "harvest_knit_midi",
+        "arch": "vest_skirt",
+        "tris": 19280,
+        "path": "res://assets/3d/characters/outfits/char_outfit_05.glb"
+      },
+      {
+        "id": "char_outfit_06",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_06.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_06.blend",
+        "size_kb": 3089.3,
+        "tag": "scholar_long_overcoat",
+        "arch": "open_coat",
+        "tris": 25328,
+        "path": "res://assets/3d/characters/outfits/char_outfit_06.glb"
+      },
+      {
+        "id": "char_outfit_07",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_07.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_07.blend",
+        "size_kb": 3774.5,
+        "tag": "plum_peasant_dress",
+        "arch": "vest_skirt",
+        "tris": 19280,
+        "path": "res://assets/3d/characters/outfits/char_outfit_07.glb"
+      },
+      {
+        "id": "char_outfit_08",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_08.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_08.blend",
+        "size_kb": 4235.2,
+        "tag": "herbalist_pinafore",
+        "arch": "apron_skirt",
+        "tris": 21936,
+        "path": "res://assets/3d/characters/outfits/char_outfit_08.glb"
+      },
+      {
+        "id": "char_outfit_09",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_09.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_09.blend",
+        "size_kb": 3215.0,
+        "tag": "quilted_travel_gilet",
+        "arch": "vest_pants",
+        "tris": 24380,
+        "path": "res://assets/3d/characters/outfits/char_outfit_09.glb"
+      },
+      {
+        "id": "char_outfit_10",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_10.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_10.blend",
+        "size_kb": 3257.0,
+        "tag": "river_smock_kerchief",
+        "arch": "tunic_pants",
+        "tris": 22860,
+        "path": "res://assets/3d/characters/outfits/char_outfit_10.glb"
+      },
+      {
+        "id": "char_outfit_11",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_11.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_11.blend",
+        "size_kb": 3036.3,
+        "tag": "burgundy_cardigan_coat",
+        "arch": "open_coat",
+        "tris": 25328,
+        "path": "res://assets/3d/characters/outfits/char_outfit_11.glb"
+      },
+      {
+        "id": "char_outfit_12",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_12.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_12.blend",
+        "size_kb": 3342.9,
+        "tag": "shepherd_fleece_vest",
+        "arch": "vest_pants",
+        "tris": 24380,
+        "path": "res://assets/3d/characters/outfits/char_outfit_12.glb"
+      },
+      {
+        "id": "char_outfit_13",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_13.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_13.blend",
+        "size_kb": 3912.7,
+        "tag": "indigo_skirt_bolero",
+        "arch": "vest_skirt",
+        "tris": 19280,
+        "path": "res://assets/3d/characters/outfits/char_outfit_13.glb"
+      },
+      {
+        "id": "char_outfit_14",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_14.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_14.blend",
+        "size_kb": 3064.0,
+        "tag": "merchant_double_coat",
+        "arch": "open_coat",
+        "tris": 25328,
+        "path": "res://assets/3d/characters/outfits/char_outfit_14.glb"
+      },
+      {
+        "id": "char_outfit_15",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_15.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_15.blend",
+        "size_kb": 3413.3,
+        "tag": "folk_embroidered_tunic",
+        "arch": "tunic_pants",
+        "tris": 22860,
+        "path": "res://assets/3d/characters/outfits/char_outfit_15.glb"
+      },
+      {
+        "id": "char_outfit_16",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_16.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_16.blend",
+        "size_kb": 3324.3,
+        "tag": "split_rain_cape_coat",
+        "arch": "poncho",
+        "tris": 23852,
+        "path": "res://assets/3d/characters/outfits/char_outfit_16.glb"
+      },
+      {
+        "id": "char_outfit_17",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_17.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_17.blend",
+        "size_kb": 4262.7,
+        "tag": "painter_smock_apron",
+        "arch": "apron_skirt",
+        "tris": 21936,
+        "path": "res://assets/3d/characters/outfits/char_outfit_17.glb"
+      },
+      {
+        "id": "char_outfit_18",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_18.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_18.blend",
+        "size_kb": 3926.0,
+        "tag": "turtleneck_tiered",
+        "arch": "vest_skirt",
+        "tris": 19280,
+        "path": "res://assets/3d/characters/outfits/char_outfit_18.glb"
+      },
+      {
+        "id": "char_outfit_19",
+        "glb": "res://assets/3d/characters/outfits/char_outfit_19.glb",
+        "source_blend": "assets/3d/sources/characters/outfits/char_outfit_19.blend",
+        "size_kb": 3124.8,
+        "tag": "elder_sage_overcoat",
+        "arch": "open_coat",
+        "tris": 25328,
+        "path": "res://assets/3d/characters/outfits/char_outfit_19.glb"
+      }
+    ],
+    "equip": [
+      {
+        "id": "equip_elder_scarf",
+        "glb": "res://assets/3d/characters/equip/equip_elder_scarf.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_elder_scarf.blend",
+        "size_kb": 301.8,
+        "tris": 864,
+        "path": "res://assets/3d/characters/equip/equip_elder_scarf.glb"
+      },
+      {
+        "id": "equip_elder_staff",
+        "glb": "res://assets/3d/characters/equip/equip_elder_staff.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_elder_staff.blend",
+        "size_kb": 629.7,
+        "tris": 896,
+        "path": "res://assets/3d/characters/equip/equip_elder_staff.glb"
+      },
+      {
+        "id": "equip_hat_E01",
+        "glb": "res://assets/3d/characters/equip/equip_hat_E01.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_hat_E01.blend",
+        "size_kb": 670.7,
+        "tris": 1296,
+        "path": "res://assets/3d/characters/equip/equip_hat_E01.glb"
+      },
+      {
+        "id": "equip_hat_E02",
+        "glb": "res://assets/3d/characters/equip/equip_hat_E02.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_hat_E02.blend",
+        "size_kb": 294.1,
+        "tris": 1624,
+        "path": "res://assets/3d/characters/equip/equip_hat_E02.glb"
+      },
+      {
+        "id": "equip_pack_E09",
+        "glb": "res://assets/3d/characters/equip/equip_pack_E09.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_pack_E09.blend",
+        "size_kb": 932.6,
+        "tris": 3024,
+        "path": "res://assets/3d/characters/equip/equip_pack_E09.glb"
+      },
+      {
+        "id": "equip_pack_E10",
+        "glb": "res://assets/3d/characters/equip/equip_pack_E10.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_pack_E10.blend",
+        "size_kb": 1011.0,
+        "tris": 2488,
+        "path": "res://assets/3d/characters/equip/equip_pack_E10.glb"
+      },
+      {
+        "id": "equip_pack_E11",
+        "glb": "res://assets/3d/characters/equip/equip_pack_E11.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_pack_E11.blend",
+        "size_kb": 940.1,
+        "tris": 2060,
+        "path": "res://assets/3d/characters/equip/equip_pack_E11.glb"
+      },
+      {
+        "id": "equip_pack_basket",
+        "glb": "res://assets/3d/characters/equip/equip_pack_basket.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_pack_basket.blend",
+        "size_kb": 611.4,
+        "tris": 2408,
+        "path": "res://assets/3d/characters/equip/equip_pack_basket.glb"
+      },
+      {
+        "id": "equip_pack_satchel",
+        "glb": "res://assets/3d/characters/equip/equip_pack_satchel.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_pack_satchel.blend",
+        "size_kb": 659.5,
+        "tris": 1984,
+        "path": "res://assets/3d/characters/equip/equip_pack_satchel.glb"
+      },
+      {
+        "id": "equip_tool_T01",
+        "glb": "res://assets/3d/characters/equip/equip_tool_T01.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_tool_T01.blend",
+        "size_kb": 325.8,
+        "tris": 480,
+        "path": "res://assets/3d/characters/equip/equip_tool_T01.glb"
+      },
+      {
+        "id": "equip_tool_T03",
+        "glb": "res://assets/3d/characters/equip/equip_tool_T03.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_tool_T03.blend",
+        "size_kb": 327.1,
+        "tris": 528,
+        "path": "res://assets/3d/characters/equip/equip_tool_T03.glb"
+      },
+      {
+        "id": "equip_tool_T05",
+        "glb": "res://assets/3d/characters/equip/equip_tool_T05.glb",
+        "source_blend": "assets/3d/sources/characters/equip/equip_tool_T05.blend",
+        "size_kb": 325.8,
+        "tris": 480,
+        "path": "res://assets/3d/characters/equip/equip_tool_T05.glb"
+      }
+    ]
+  }
+}

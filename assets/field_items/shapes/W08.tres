@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FieldFootprint" format=3]
+
+[ext_resource type="Script" path="res://data/types/field_footprint.gd" id="1"]
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_0"]
+points = PackedVector2Array(-1.340, -26.903, 5.693, -23.065, 11.621, -16.070, 10.262, -11.787, -2.034, -4.002, -21.375, 0.904, -35.827, -1.468, -37.667, -4.288, -34.868, -15.529, -27.982, -22.780, -16.895, -26.586)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_1"]
+points = PackedVector2Array(-22.460, 11.193, -22.951, 19.573, -32.031, 13.394)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_2"]
+points = PackedVector2Array(-4.840, 21.966, 6.075, 22.668, -1.072, 24.190)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_3"]
+points = PackedVector2Array(30.027, 12.194, 34.192, 14.681, 37.147, 19.765, 24.244, 23.330)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_4"]
+points = PackedVector2Array(22.798, -10.689, 31.741, -8.583, 37.299, -5.249, 42.464, 4.521, 40.317, 7.814, 30.200, 10.305, 15.703, 7.829, 7.844, 1.654, 8.035, -3.034, 11.331, -7.115, 14.941, -9.715)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_5"]
+points = PackedVector2Array(0.910, 3.318, 7.366, 5.516, 13.591, 11.110, 24.244, 23.330, 6.075, 22.668, -4.840, 21.966)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_6"]
+points = PackedVector2Array(-2.034, -4.002, 0.910, 3.318, -4.840, 21.966, -22.951, 19.573, -22.460, 11.193, -21.375, 0.904)
+
+[sub_resource type="ConvexPolygonShape2D" id="hull_7"]
+points = PackedVector2Array(15.703, 7.829, 30.200, 10.305, 30.027, 12.194, 24.244, 23.330, 13.591, 11.110)
+
+[resource]
+script = ExtResource("1")
+item_id = "W08"
+image_path = "res://assets/field_items/icons/W08.png"
+anchor_px = Vector2(241.776, 265.171)
+visible_size = Vector2(80.000, 51.186)
+sprite_scale = 0.16949153
+parts = Array[ConvexPolygonShape2D]([SubResource("hull_0"), SubResource("hull_1"), SubResource("hull_2"), SubResource("hull_3"), SubResource("hull_4"), SubResource("hull_5"), SubResource("hull_6"), SubResource("hull_7")])
