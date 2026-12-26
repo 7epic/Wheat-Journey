@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://presentation/rendering/painted_light.gdshader" id="1_paint"]
+
+[resource]
+shader = ExtResource("1_paint")
+shader_parameter/strength = 0.94
+shader_parameter/brushwork = 0.82
+shader_parameter/foliage = 0.94
+shader_parameter/skylight = 0.96

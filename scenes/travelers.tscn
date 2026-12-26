@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/traveler_studio.gd" id="1"]
+
+[sub_resource type="Environment" id="Day"]
+background_mode = 1
+background_color = Color(0.88, 0.89, 0.82, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.97, 0.945, 0.91, 1)
+ambient_light_energy = 0.47
+ssao_enabled = true
+ssao_radius = 0.38
+ssao_intensity = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.84, 0.86, 0.83, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("Paper")
+size = Vector2(100, 100)
+
+[node name="TravelerStudio" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Day")
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+mesh = SubResource("Ground")
+position = Vector3(0, -0.003, 0)
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-51, 152, 0)
+light_color = Color(1, 0.945, 0.88, 1)
+light_energy = 0.77
+shadow_enabled = true
+shadow_blur = 4.0
+directional_shadow_max_distance = 12.0
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-27, -35, 0)
+light_color = Color(0.78, 0.88, 1, 1)
+light_energy = 0.24

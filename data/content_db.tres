@@ -1,0 +1,519 @@
+[gd_resource type="Resource" script_class="ContentDatabase" format=3]
+
+[ext_resource type="Script" path="res://data/types/content_database.gd" id="1_7vp8n"]
+
+[resource]
+script = ExtResource("1_7vp8n")
+stat_keys = PackedStringArray("appearance", "kindness", "knowledge", "morality", "talent", "vitality", "humor", "practicality")
+npc_stat_keys = PackedStringArray("appearance", "kindness", "knowledge", "morality", "talent", "vitality", "humor", "practicality")
+season_names = PackedStringArray("春", "夏", "秋", "冬")
+childhood_options = [{
+"desc": "每天迎着晨光整理仪容，举止愈发舒展",
+"effects": {
+"appearance": 6.0,
+"talent": 2.0
+},
+"id": "ch_01",
+"title": "清晨梳理发梢"
+}, {
+"desc": "在溪畔观察飞鸟步态，体态轻盈挺拔",
+"effects": {
+"appearance": 6.0,
+"vitality": 2.0
+},
+"id": "ch_02",
+"title": "临溪照影学步"
+}, {
+"desc": "熟悉了自然色调搭配，衣着总显清爽",
+"effects": {
+"appearance": 6.0,
+"humor": 2.0
+},
+"id": "ch_03",
+"title": "帮阿婆晾晒彩布"
+}, {
+"desc": "审美日渐敏锐，眉眼间多了几分温润",
+"effects": {
+"appearance": 6.0,
+"practicality": 2.0
+},
+"id": "ch_04",
+"title": "描摹山野花枝"
+}, {
+"desc": "见人先带三分笑意，格外亲和耐看",
+"effects": {
+"appearance": 6.0,
+"kindness": 2.0
+},
+"id": "ch_05",
+"title": "晨风里练微笑"
+}, {
+"desc": "把半块麦饼掰给流浪小狗，心肠愈发柔软",
+"effects": {
+"kindness": 6.0,
+"knowledge": 2.0
+},
+"id": "ch_06",
+"title": "给迷路小狗分饼"
+}, {
+"desc": "趁天未热提满水缸，懂得体谅他人难处",
+"effects": {
+"kindness": 6.0,
+"knowledge": 2.0
+},
+"id": "ch_07",
+"title": "替邻家老伯挑水"
+}, {
+"desc": "不等招呼便帮村邻收粮，习惯先替别人着想",
+"effects": {
+"kindness": 6.0,
+"morality": 2.0
+},
+"id": "ch_08",
+"title": "雨天收起晒谷席"
+}, {
+"desc": "用干草搭窝喂水，耐心等它重回天空",
+"effects": {
+"kindness": 6.0,
+"talent": 2.0
+},
+"id": "ch_09",
+"title": "照料折翼麻雀"
+}, {
+"desc": "在窗台多留一盏油灯，愿陌生人少走弯路",
+"effects": {
+"kindness": 6.0,
+"vitality": 2.0
+},
+"id": "ch_10",
+"title": "给夜行旅人留灯"
+}, {
+"desc": "记熟了山川河流的名字，对远方充满好奇",
+"effects": {
+"humor": 2.0,
+"knowledge": 6.0
+},
+"id": "ch_11",
+"title": "翻阅阁楼旧地图"
+}, {
+"desc": "记下十几种草叶的性味，视野更加开阔",
+"effects": {
+"knowledge": 6.0,
+"practicality": 2.0
+},
+"id": "ch_12",
+"title": "跟药农辨识百草"
+}, {
+"desc": "一笔一划誊写旧书，谈吐渐渐有了书卷气",
+"effects": {
+"appearance": 2.0,
+"knowledge": 6.0
+},
+"id": "ch_13",
+"title": "抄录村塾古诗集"
+}, {
+"desc": "分辨出北斗与四季星轨，习惯用思考看世界",
+"effects": {
+"kindness": 2.0,
+"knowledge": 6.0
+},
+"id": "ch_14",
+"title": "仰望夏夜认星图"
+}, {
+"desc": "记住云形与节气规律，懂得从细节读懂自然",
+"effects": {
+"knowledge": 6.0,
+"morality": 2.0
+},
+"id": "ch_15",
+"title": "听老船夫讲风向"
+}, {
+"desc": "在集市口等回失主，守住心底那杆秤",
+"effects": {
+"morality": 6.0,
+"talent": 2.0
+},
+"id": "ch_16",
+"title": "拾到铜板原路归还"
+}, {
+"desc": "哪怕下起小雨也按约赴会，言出必行",
+"effects": {
+"morality": 6.0,
+"talent": 2.0
+},
+"id": "ch_17",
+"title": "答应的事绝不食言"
+}, {
+"desc": "把甜熟的留给同伴，不占不该占的便宜",
+"effects": {
+"morality": 6.0,
+"vitality": 2.0
+},
+"id": "ch_18",
+"title": "分果子先挑最小的"
+}, {
+"desc": "顶着压力说出实情，明白正直比讨巧珍贵",
+"effects": {
+"humor": 2.0,
+"morality": 6.0
+},
+"id": "ch_19",
+"title": "替被冤同伴澄清"
+}, {
+"desc": "包好书皮准时归还，珍惜每一份信任",
+"effects": {
+"morality": 6.0,
+"practicality": 2.0
+},
+"id": "ch_20",
+"title": "借书按期原样奉还"
+}, {
+"desc": "无师自通摸出旋律，风吹过田埂都是伴奏",
+"effects": {
+"appearance": 2.0,
+"talent": 6.0
+},
+"id": "ch_21",
+"title": "用芦苇吹出小调"
+}, {
+"desc": "几笔勾出远山与炊烟，手下自有灵气",
+"effects": {
+"kindness": 2.0,
+"talent": 6.0
+},
+"id": "ch_22",
+"title": "拿树枝在泥地作画"
+}, {
+"desc": "灵巧折出迎风旋转的叶片，创意层出不穷",
+"effects": {
+"knowledge": 2.0,
+"talent": 6.0
+},
+"id": "ch_23",
+"title": "编织麦秆小风车"
+}, {
+"desc": "字句工整又生动，小小年纪便显才情",
+"effects": {
+"morality": 2.0,
+"talent": 6.0
+},
+"id": "ch_24",
+"title": "替乡邻写春联短句"
+}, {
+"desc": "用石子与木片定出规则，总能想出新点子",
+"effects": {
+"talent": 6.0,
+"vitality": 2.0
+},
+"id": "ch_25",
+"title": "自创雨天室内棋局"
+}, {
+"desc": "跑过三里麦田仍气息平稳，体格愈发结实",
+"effects": {
+"humor": 2.0,
+"vitality": 6.0
+},
+"id": "ch_26",
+"title": "迎着朝露绕田慢跑"
+}, {
+"desc": "一步步登顶不喊累，骨子里透着旺盛朝气",
+"effects": {
+"humor": 2.0,
+"vitality": 6.0
+},
+"id": "ch_27",
+"title": "爬上山坡看日出"
+}, {
+"desc": "在清凉溪潭学会踩水，浑身充满韧劲",
+"effects": {
+"practicality": 2.0,
+"vitality": 6.0
+},
+"id": "ch_28",
+"title": "夏日溪水里扑腾"
+}, {
+"desc": "肩膀晒得黝黑却步履稳健，耐力显著见长",
+"effects": {
+"appearance": 2.0,
+"vitality": 6.0
+},
+"id": "ch_29",
+"title": "帮家里扛新收麦捆"
+}, {
+"desc": "跑遍半个山谷也不觉疲倦，精力充沛",
+"effects": {
+"kindness": 2.0,
+"vitality": 6.0
+},
+"id": "ch_30",
+"title": "秋收后追着风筝跑"
+}, {
+"desc": "编出让人捧腹的田间故事，总能逗乐大伙",
+"effects": {
+"humor": 6.0,
+"knowledge": 2.0
+},
+"id": "ch_31",
+"title": "给稻草人起趣名"
+}, {
+"desc": "惟妙惟肖引来一阵笑声，气氛瞬间轻松",
+"effects": {
+"humor": 6.0,
+"morality": 2.0
+},
+"id": "ch_32",
+"title": "模仿集市货郎吆喝"
+}, {
+"desc": "遇窘境也能笑着化解，自带松弛感",
+"effects": {
+"humor": 6.0,
+"talent": 2.0
+},
+"id": "ch_33",
+"title": "把摔跤说成给地鞠躬"
+}, {
+"desc": "妙语连珠，枯燥的农活也变得有声有色",
+"effects": {
+"humor": 6.0,
+"vitality": 2.0
+},
+"id": "ch_34",
+"title": "和同伴接力编打油诗"
+}, {
+"desc": "给每块石头编段来历，总能发现生活里的乐子",
+"effects": {
+"humor": 6.0,
+"practicality": 2.0
+},
+"id": "ch_35",
+"title": "收集奇形怪状鹅卵石"
+}, {
+"desc": "针脚细密结实，懂得照顾好随身衣物",
+"effects": {
+"appearance": 2.0,
+"practicality": 6.0
+},
+"id": "ch_36",
+"title": "学着缝补磨破袖口"
+}, {
+"desc": "火候拿捏得当，出门在外也不愁生计",
+"effects": {
+"appearance": 2.0,
+"practicality": 6.0
+},
+"id": "ch_37",
+"title": "帮灶台生火熬麦粥"
+}, {
+"desc": "每枚铜板去向清楚，花钱向来有分寸",
+"effects": {
+"kindness": 2.0,
+"practicality": 6.0
+},
+"id": "ch_38",
+"title": "整理零钱记小账本"
+}, {
+"desc": "学会三种实用绳结，打包行囊井井有条",
+"effects": {
+"knowledge": 2.0,
+"practicality": 6.0
+},
+"id": "ch_39",
+"title": "捆扎结实的草绳结"
+}, {
+"desc": "找到楔子敲紧加固，遇事习惯先动手解决",
+"effects": {
+"morality": 2.0,
+"practicality": 6.0
+},
+"id": "ch_40",
+"title": "修理松动的小木凳"
+}]
+npc_surnames = PackedStringArray("林", "苏", "沈", "周", "顾", "许", "温", "陈", "陆", "宋", "江", "叶")
+npc_given_names = PackedStringArray("清禾", "明远", "知夏", "安宁", "景行", "怀瑾", "星河", "婉青", "辞尘", "书白", "听风", "照野")
+npc_archetypes = [{
+"accent_color": Color(0.86, 0.78, 0.58, 1),
+"clues": ["随身带着磨边笔记本，喜欢在篝火旁抄录风物。", "看重谈吐与见识，聊起远方典故时眼神发亮。", "心里向往一座靠海的旧书楼，希望有人同读一卷书。"],
+"coat_color": Color(0.32, 0.44, 0.58, 1),
+"gift_tag": "book",
+"id": "arch_scholar",
+"pref_stat": "knowledge",
+"title": "游方书生"
+}, {
+"accent_color": Color(0.82, 0.58, 0.32, 1),
+"clues": ["指节带着木屑与绳茧，打包行囊总是利落整齐。", "欣赏踏实守信的人，不喜浮夸空谈。", "梦想亲手建一间带木廊的小屋，四季闻得到松木香。"],
+"coat_color": Color(0.58, 0.44, 0.3, 1),
+"gift_tag": "craft",
+"id": "arch_artisan",
+"pref_stat": "practicality",
+"title": "手作匠人"
+}, {
+"accent_color": Color(0.92, 0.76, 0.42, 1),
+"clues": ["走累时常哼无词小调，连脚步都踩着节拍。", "偏爱灵气与幽默，觉得枯燥赶路最需要一点笑声。", "正在谱一首关于麦浪与归途的曲子，只差最后一段副歌。"],
+"coat_color": Color(0.62, 0.36, 0.38, 1),
+"gift_tag": "music",
+"id": "arch_bard",
+"pref_stat": "talent",
+"title": "行吟乐手"
+}, {
+"accent_color": Color(0.88, 0.8, 0.56, 1),
+"clues": ["衣角总带着淡淡艾草香，习惯顺手照看路边受伤的小动物。", "珍视温柔与同理心，讨厌冷漠与算计。", "希望老去前能把沿途草木画成一本《山野手记》。"],
+"coat_color": Color(0.34, 0.54, 0.4, 1),
+"gift_tag": "warm",
+"id": "arch_herbalist",
+"pref_stat": "kindness",
+"title": "采药行者"
+}, {
+"accent_color": Color(0.84, 0.62, 0.3, 1),
+"clues": ["步子稳健轻快，总能提前看出前方哪段土路最平缓。", "喜欢朝气蓬勃、敢迎着风往前走的同伴。", "想把这条从十岁走到八十岁的长路完整绘进一张长卷。"],
+"coat_color": Color(0.46, 0.52, 0.36, 1),
+"gift_tag": "craft",
+"id": "arch_scout",
+"pref_stat": "vitality",
+"title": "山野测绘师"
+}]
+chat_topics = [{
+"base_delta": 7.0,
+"desc": "轻松分享眼前的麦田、云影与山色",
+"id": "opt_a",
+"label": "聊沿途风景与见闻",
+"stat_key": "vitality"
+}, {
+"base_delta": 9.0,
+"desc": "深入交流彼此向往的生活与技艺",
+"id": "opt_b",
+"label": "聊书卷、手艺与远方理想",
+"stat_key": "knowledge"
+}, {
+"base_delta": 10.0,
+"desc": "真诚敞开心扉，倾听对方未说出口的牵挂",
+"id": "opt_c",
+"label": "聊心事、过往与彼此默契",
+"stat_key": "kindness"
+}]
+action_defs = [{
+"base_delta": 6.0,
+"desc": "照顾对方旅途渴意，稳妥升温。",
+"id": "share_water",
+"label": "递上一口温水",
+"min_affection": 0.0,
+"reaction_id": "happy"
+}, {
+"base_delta": 11.0,
+"desc": "熟悉以上才自然，过早可能被礼貌避开。",
+"id": "hold_hand",
+"label": "并肩牵手同行",
+"min_affection": 35.0,
+"reaction_id": "hold_hand"
+}, {
+"base_delta": 8.0,
+"desc": "在风大的路口送上无声支持。",
+"id": "headpat",
+"label": "轻拍肩头鼓励",
+"min_affection": 20.0,
+"reaction_id": "headpat"
+}, {
+"base_delta": 14.0,
+"desc": "亲密阶段专属，情感升温显著。",
+"id": "hug",
+"label": "篝火旁轻拥取暖",
+"min_affection": 60.0,
+"reaction_id": "hug"
+}]
+stroll_venues = [{
+"bias_stat": "knowledge",
+"desc": "木架间弥漫纸墨香，常遇爱书与远行之人。",
+"id": "library",
+"label": "旧书阁"
+}, {
+"bias_stat": "practicality",
+"desc": "摊贩云集、笑语不断，易结识手艺与务实旅人。",
+"id": "market_square",
+"label": "集市广场"
+}, {
+"bias_stat": "kindness",
+"desc": "微风拂过檐铃，适合静坐听故事与结缘。",
+"id": "tea_house",
+"label": "临溪茶肆"
+}]
+life_events = [{
+"age_max": 35,
+"age_min": 14,
+"body": "午后山谷忽降急雨，路旁破旧凉亭里已挤着几位湿透的旅人。你手里还有余粮与干爽披风。",
+"choices": [{
+"affection_delta": 5.0,
+"gold": 0,
+"id": "share",
+"label": "分出干粮共渡急雨",
+"morality_delta": 3.0,
+"spirit": 8.0,
+"stamina": -4.0,
+"stat": "kindness",
+"stat_delta": 4.0
+}, {
+"affection_delta": -2.0,
+"gold": 4,
+"id": "keep",
+"label": "守紧行囊独自歇脚",
+"morality_delta": -2.0,
+"spirit": -2.0,
+"stamina": 6.0,
+"stat": "practicality",
+"stat_delta": 3.0
+}],
+"id": "ev_rain_shelter",
+"title": "骤雨破庙避风"
+}, {
+"age_max": 55,
+"age_min": 22,
+"body": "草丛里躺着一本包着油布的商队账册，里面夹着几枚金币和前镇驿站的地址。",
+"choices": [{
+"affection_delta": 6.0,
+"gold": 6,
+"id": "return",
+"label": "绕路送还驿站",
+"morality_delta": 5.0,
+"spirit": 10.0,
+"stamina": -6.0,
+"stat": "morality",
+"stat_delta": 5.0
+}, {
+"affection_delta": -6.0,
+"gold": 14,
+"id": "take_gold",
+"label": "留下金币丢弃账册",
+"morality_delta": -8.0,
+"spirit": -6.0,
+"stamina": 0.0,
+"stat": "practicality",
+"stat_delta": 2.0
+}],
+"id": "ev_lost_ledger",
+"title": "路边拾得商队账册"
+}, {
+"age_max": 68,
+"age_min": 30,
+"body": "连绵麦浪在夕阳下翻涌，村口老农人手不足，愿付酬金请路过旅人搭把手。",
+"choices": [{
+"affection_delta": 4.0,
+"gold": 12,
+"id": "help_harvest",
+"label": "挽袖帮忙抢收半日",
+"morality_delta": 2.0,
+"spirit": 6.0,
+"stamina": -12.0,
+"stat": "vitality",
+"stat_delta": 4.0
+}, {
+"affection_delta": 3.0,
+"gold": 0,
+"id": "watch_sunset",
+"label": "在田埂静赏落日继续赶路",
+"morality_delta": 0.0,
+"spirit": 12.0,
+"stamina": 4.0,
+"stat": "talent",
+"stat_delta": 3.0
+}],
+"id": "ev_autumn_harvest",
+"title": "金秋抢收麦田"
+}]

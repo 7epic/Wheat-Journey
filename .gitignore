@@ -1,0 +1,26 @@
+# Godot 4.x
+.godot/
+*.translation
+export_presets.cfg
+
+# Exported builds & binaries
+build/
+*.exe
+*.pck
+*.console.exe
+
+# Temporary artifacts, logs & local agent files
+.dsh-tmp/
+.agents/
+AGENTS.md
+*.log
+*.tmp
+*.blend1
+
+# Raw backup archives (already unpacked in audio/wheat_journey/)
+audio/*.zip
+
+# Heavy Blender source files & local QA captures (kept local, excluded from Git)
+assets/3d/sources/
+assets/travelers/source/
+qa/

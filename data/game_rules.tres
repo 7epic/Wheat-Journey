@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="GameRulesConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/types/game_rules_config.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+rules_version = "1.4.22"
+start_age = 10
+end_age = 80
+seconds_per_year = 20.0
+season_years = 2
+birth_stat_total = 200
+birth_stat_min = 20
+birth_stat_max = 46
+childhood_rounds = 5
+childhood_choices_per_round = 3
+campfire_start_age = 14
+campfire_interval = 4
+campfire_encounter_prob = 0.75
+campfire_miss_pity = 2
+candidate_max_age_exclusive = 71
+town_ages = PackedInt32Array(20, 30, 40, 50, 60, 70)
+max_companion_years = 20
+max_retention_extension_years = 5
+npc_chat_idle_years = 3
+start_gold = 6
+town_rest_cost = 10
+town_hangout_cost = 8
+base_thirst_drain = 17.0
+base_hunger_drain = 16.0
+base_stamina_drain = 18.0
+base_spirit_drain = 7.0
+water_food_energy_scale = 0.8
+mind_scale = 1.0
+summer_thirst_extra = 2.0
+winter_stamina_extra = 2.0
+shoe_pants_reduction_cap = 0.30
+campfire_stamina_missing_ratio = 0.8
+campfire_spirit_missing_ratio = 0.5
+town_rest_spirit_missing_ratio = 0.5
+rescue_base_prob = 0.10
+rescue_morality_slope = 0.005
+rescue_recovery_ratio = 0.20
+pickup_energy_cost = 1.0
+pure_cue_max_per_year = 1
+chat_difficulties = PackedFloat32Array(40, 48, 58)
+event_interval_min = 4
+event_interval_max = 7
+event_general_prob = 0.5
+event_prob_min = 0.1
+event_prob_max = 0.9
+event_stat_slope = 0.004
+event_stat_base = 40.0
+event_morality_amp = 0.15
+event_affection_clamp = 4.0
+morality_score_base = 0.9
+morality_score_slope = 0.002
+confession_reject_stay_penalty = -12.0

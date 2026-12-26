@@ -1,0 +1,333 @@
+[gd_resource type="Resource" script_class="ItemsDatabase" format=3]
+
+[ext_resource type="Script" path="res://data/types/item_def.gd" id="1_b3iqa"]
+[ext_resource type="Script" path="res://data/types/recipe_def.gd" id="2_ba2vn"]
+[ext_resource type="Script" path="res://data/types/items_database.gd" id="3_aldqt"]
+
+[sub_resource type="Resource" id="Resource_7l54c"]
+script = ExtResource("1_b3iqa")
+id = "water"
+display_name = "清泉水壶"
+weight = 0.8
+price = 4
+thirst = 34.0
+road_spawn = true
+road_food_water = true
+npc_shareable = true
+market_sellable = true
+color = Color(0.32, 0.68, 0.9, 1)
+asset_id = "pickup_flask"
+description = "山间清泉，迅速解渴。"
+
+[sub_resource type="Resource" id="Resource_emibc"]
+script = ExtResource("1_b3iqa")
+id = "berry"
+display_name = "野浆果"
+price = 4
+thirst = 8.0
+hunger = 26.0
+road_spawn = true
+road_food_water = true
+npc_shareable = true
+market_sellable = true
+color = Color(0.82, 0.24, 0.34, 1)
+asset_id = "pickup_berry"
+description = "路边酸甜浆果，充饥微解渴。"
+
+[sub_resource type="Resource" id="Resource_vhhrl"]
+script = ExtResource("1_b3iqa")
+id = "bread"
+display_name = "麦香干粮"
+weight = 0.9
+price = 7
+hunger = 42.0
+stamina = 12.0
+npc_shareable = true
+market_sellable = true
+color = Color(0.88, 0.7, 0.38, 1)
+asset_id = "pickup_bread"
+description = "紧实耐存的烘焙麦饼。"
+
+[sub_resource type="Resource" id="Resource_6agg0"]
+script = ExtResource("1_b3iqa")
+id = "herbal_tea"
+display_name = "安神花茶"
+weight = 0.6
+price = 9
+thirst = 24.0
+spirit = 28.0
+gift_tag = "warm"
+npc_shareable = true
+market_sellable = true
+color = Color(0.55, 0.78, 0.52, 1)
+asset_id = "pickup_flask"
+description = "温热草本茶，抚平旅途倦意。"
+
+[sub_resource type="Resource" id="Resource_7or7a"]
+script = ExtResource("1_b3iqa")
+id = "trail_stew"
+display_name = "篝火麦粥"
+weight = 1.0
+price = 12
+hunger = 48.0
+stamina = 26.0
+spirit = 16.0
+gift_tag = "warm"
+color = Color(0.92, 0.64, 0.3, 1)
+asset_id = "pickup_bread"
+description = "篝火慢熬的热麦粥，恢复饱腹与体力。"
+
+[sub_resource type="Resource" id="Resource_umgg6"]
+script = ExtResource("1_b3iqa")
+id = "wheat"
+display_name = "金黄麦穗"
+category = "material"
+weight = 0.4
+road_spawn = true
+npc_shareable = true
+market_sellable = true
+color = Color(0.94, 0.78, 0.28, 1)
+asset_id = "pickup_branch"
+description = "田野风干的麦穗，可做干粮或手信。"
+
+[sub_resource type="Resource" id="Resource_aet3h"]
+script = ExtResource("1_b3iqa")
+id = "herb"
+display_name = "山野草药"
+category = "material"
+weight = 0.4
+road_spawn = true
+npc_shareable = true
+market_sellable = true
+color = Color(0.36, 0.72, 0.4, 1)
+asset_id = "pickup_branch"
+description = "淡香草药，适合泡茶或编织香囊。"
+
+[sub_resource type="Resource" id="Resource_si14j"]
+script = ExtResource("1_b3iqa")
+id = "wood"
+display_name = "枯松木枝"
+category = "material"
+weight = 0.8
+price = 4
+road_spawn = true
+market_sellable = true
+color = Color(0.56, 0.38, 0.22, 1)
+asset_id = "pickup_branch"
+description = "质地坚韧的木料，可用于手工与修补。"
+
+[sub_resource type="Resource" id="Resource_k1b2j"]
+script = ExtResource("1_b3iqa")
+id = "linen"
+display_name = "粗织麻布"
+category = "material"
+weight = 0.6
+price = 6
+npc_shareable = true
+market_sellable = true
+color = Color(0.84, 0.79, 0.68, 1)
+asset_id = "pickup_scroll"
+description = "朴素结实的旅人麻布，用于缝制衣物。"
+
+[sub_resource type="Resource" id="Resource_y7eas"]
+script = ExtResource("1_b3iqa")
+id = "wheat_charm"
+display_name = "麦穗挂饰"
+category = "gift"
+weight = 0.3
+price = 11
+gift_tag = "craft"
+npc_shareable = true
+market_sellable = true
+color = Color(0.95, 0.8, 0.34, 1)
+asset_id = "pickup_berry"
+description = "手工编结的麦穗护符，寄托同行心意。"
+
+[sub_resource type="Resource" id="Resource_dwi4y"]
+script = ExtResource("1_b3iqa")
+id = "poetry_scroll"
+display_name = "手抄诗卷"
+category = "gift"
+weight = 0.4
+price = 14
+gift_tag = "book"
+npc_shareable = true
+market_sellable = true
+color = Color(0.88, 0.83, 0.72, 1)
+asset_id = "pickup_scroll"
+description = "沿途抄录的诗行，偏爱学识与才华者钟爱。"
+
+[sub_resource type="Resource" id="Resource_q6ki3"]
+script = ExtResource("1_b3iqa")
+id = "wood_flute"
+display_name = "松木短笛"
+category = "gift"
+price = 15
+gift_tag = "music"
+market_sellable = true
+color = Color(0.68, 0.46, 0.28, 1)
+asset_id = "pickup_branch"
+description = "清亮温润的木笛，适合赠予风趣与才艺之人。"
+
+[sub_resource type="Resource" id="Resource_javss"]
+script = ExtResource("1_b3iqa")
+id = "straw_hat"
+display_name = "宽檐麦草帽"
+category = "equipment"
+equip_slot = "hat"
+max_durability = 12
+price = 14
+thirst_mitigation = 0.18
+market_sellable = true
+color = Color(0.9, 0.78, 0.44, 1)
+asset_id = "equip_hat"
+description = "遮阳挡风，降低 18% 饮水消耗（每年磨损 1）。"
+
+[sub_resource type="Resource" id="Resource_hbhus"]
+script = ExtResource("1_b3iqa")
+id = "linen_coat"
+display_name = "防风麻布外套"
+category = "equipment"
+equip_slot = "coat"
+max_durability = 15
+weight = 1.2
+price = 18
+hunger_mitigation = 0.08
+spirit_mitigation = 0.2
+market_sellable = true
+color = Color(0.5, 0.62, 0.54, 1)
+asset_id = "equip_coat"
+description = "抵御早晚寒露，降低 20% 精神与 8% 饱腹消耗。"
+
+[sub_resource type="Resource" id="Resource_hwk6s"]
+script = ExtResource("1_b3iqa")
+id = "travel_pants"
+display_name = "耐磨长途裤"
+category = "equipment"
+equip_slot = "pants"
+max_durability = 15
+weight = 1.0
+price = 16
+stamina_mitigation = 0.12
+market_sellable = true
+color = Color(0.42, 0.36, 0.3, 1)
+asset_id = "equip_pants"
+description = "耐走耐磨，降低 12% 体力消耗。"
+
+[sub_resource type="Resource" id="Resource_q0ji5"]
+script = ExtResource("1_b3iqa")
+id = "leather_boots"
+display_name = "软底皮旅靴"
+category = "equipment"
+equip_slot = "shoes"
+max_durability = 12
+weight = 1.1
+price = 18
+stamina_mitigation = 0.22
+market_sellable = true
+color = Color(0.46, 0.28, 0.18, 1)
+asset_id = "equip_shoes"
+description = "减轻长途跋涉负担，降低 22% 体力消耗。"
+
+[sub_resource type="Resource" id="Resource_qf8eg"]
+script = ExtResource("1_b3iqa")
+id = "canvas_pack"
+display_name = "双肩帆布行囊"
+category = "equipment"
+equip_slot = "bag"
+max_durability = 18
+weight = 0.8
+price = 20
+carry_bonus = 8.0
+market_sellable = true
+color = Color(0.66, 0.48, 0.3, 1)
+asset_id = "equip_bag"
+description = "扩容行囊，负重上限 +8.0 kg。"
+
+[sub_resource type="Resource" id="Resource_w0w6k"]
+script = ExtResource("1_b3iqa")
+id = "carving_knife"
+display_name = "旅人多功能小刀"
+category = "equipment"
+equip_slot = "tool"
+max_durability = 10
+weight = 0.6
+price = 16
+hunger_mitigation = 0.1
+market_sellable = true
+color = Color(0.68, 0.72, 0.76, 1)
+asset_id = "equip_tool"
+description = "制作与采摘得力工具，制作时额外省力并降低 10% 饥饿消耗（每次制作磨损 1）。"
+
+[sub_resource type="Resource" id="Resource_2ncki"]
+script = ExtResource("2_ba2vn")
+id = "craft_herbal_tea"
+display_name = "冲泡安神花茶"
+output_item_id = "herbal_tea"
+ingredients = {
+"herb": 1,
+"water": 1
+}
+uses_tool = false
+description = "清泉水壶 + 山野草药 -> 安神花茶"
+
+[sub_resource type="Resource" id="Resource_wc05j"]
+script = ExtResource("2_ba2vn")
+id = "craft_trail_stew"
+display_name = "熬制篝火麦粥"
+output_item_id = "trail_stew"
+ingredients = {
+"berry": 1,
+"water": 1,
+"wheat": 1
+}
+requires_campfire = true
+uses_tool = false
+description = "需在篝火/城镇：清泉 + 麦穗 + 野浆果 -> 篝火麦粥"
+
+[sub_resource type="Resource" id="Resource_lldb5"]
+script = ExtResource("2_ba2vn")
+id = "craft_wheat_charm"
+display_name = "编结麦穗挂饰"
+output_item_id = "wheat_charm"
+ingredients = {
+"wheat": 2
+}
+description = "2 份金黄麦穗 -> 麦穗挂饰（礼物）"
+
+[sub_resource type="Resource" id="Resource_5fnyh"]
+script = ExtResource("2_ba2vn")
+id = "craft_wood_flute"
+display_name = "削制松木短笛"
+output_item_id = "wood_flute"
+ingredients = {
+"wood": 2
+}
+description = "2 份枯松木枝 -> 松木短笛（礼物）"
+
+[sub_resource type="Resource" id="Resource_gp5ww"]
+script = ExtResource("2_ba2vn")
+id = "craft_straw_hat"
+display_name = "编织宽檐麦草帽"
+output_item_id = "straw_hat"
+ingredients = {
+"linen": 1,
+"wheat": 2
+}
+description = "2 麦穗 + 1 粗织麻布 -> 宽檐麦草帽（帽子装备）"
+
+[sub_resource type="Resource" id="Resource_6m7w0"]
+script = ExtResource("2_ba2vn")
+id = "craft_canvas_pack"
+display_name = "缝制双肩帆布行囊"
+output_item_id = "canvas_pack"
+ingredients = {
+"linen": 2,
+"wood": 1
+}
+description = "2 粗织麻布 + 1 枯松木枝 -> 双肩帆布行囊（背包装备）"
+
+[resource]
+script = ExtResource("3_aldqt")
+items = Array[ExtResource("1_b3iqa")]([SubResource("Resource_7l54c"), SubResource("Resource_emibc"), SubResource("Resource_vhhrl"), SubResource("Resource_6agg0"), SubResource("Resource_7or7a"), SubResource("Resource_umgg6"), SubResource("Resource_aet3h"), SubResource("Resource_si14j"), SubResource("Resource_k1b2j"), SubResource("Resource_y7eas"), SubResource("Resource_dwi4y"), SubResource("Resource_q6ki3"), SubResource("Resource_javss"), SubResource("Resource_hbhus"), SubResource("Resource_hwk6s"), SubResource("Resource_q0ji5"), SubResource("Resource_qf8eg"), SubResource("Resource_w0w6k")])
+recipes = Array[ExtResource("2_ba2vn")]([SubResource("Resource_2ncki"), SubResource("Resource_wc05j"), SubResource("Resource_lldb5"), SubResource("Resource_5fnyh"), SubResource("Resource_gp5ww"), SubResource("Resource_6m7w0")])

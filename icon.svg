@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E86C6"/>
+      <stop offset="52%" stop-color="#87C3E0"/>
+      <stop offset="82%" stop-color="#F6E3B4"/>
+      <stop offset="100%" stop-color="#F2C478"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.64" cy="0.34" r="0.38">
+      <stop offset="0%" stop-color="#FFF9DC" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#FFE699" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFE699" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="farHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7EB16E"/>
+      <stop offset="100%" stop-color="#4D8247"/>
+    </linearGradient>
+    <linearGradient id="nearHill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9BC25B"/>
+      <stop offset="100%" stop-color="#568A45"/>
+    </linearGradient>
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F3DFB2"/>
+      <stop offset="100%" stop-color="#D4A66A"/>
+    </linearGradient>
+    <linearGradient id="wheatGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF0A6"/>
+      <stop offset="55%" stop-color="#EBB442"/>
+      <stop offset="100%" stop-color="#B97319"/>
+    </linearGradient>
+    <linearGradient id="frameGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6E4B8"/>
+      <stop offset="50%" stop-color="#C89347"/>
+      <stop offset="100%" stop-color="#7B5021"/>
+    </linearGradient>
+    <clipPath id="iconClip">
+      <rect x="10" y="10" width="236" height="236" rx="50" ry="50"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer warm drop rim -->
+  <rect x="6" y="6" width="244" height="244" rx="54" ry="54" fill="#5A3918"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" ry="52" fill="url(#frameGold)"/>
+
+  <!-- Clipped pastoral scene -->
+  <g clip-path="url(#iconClip)">
+    <!-- Sky & Sun -->
+    <rect x="10" y="10" width="236" height="236" fill="url(#skyGrad)"/>
+    <circle cx="164" cy="86" r="88" fill="url(#sunGlow)"/>
+    <circle cx="164" cy="86" r="24" fill="#FFFBE8" opacity="0.95"/>
+
+    <!-- Soft storybook clouds -->
+    <g fill="#FFFDF6" opacity="0.82">
+      <ellipse cx="72" cy="64" rx="34" ry="13"/>
+      <ellipse cx="94" cy="60" rx="22" ry="11"/>
+      <ellipse cx="52" cy="67" rx="18" ry="9"/>
+      <ellipse cx="198" cy="112" rx="26" ry="9" opacity="0.65"/>
+    </g>
+
+    <!-- Far rolling hills -->
+    <path d="M 8 156 Q 68 122 138 144 T 250 138 L 250 250 L 8 250 Z" fill="url(#farHill)"/>
+    <!-- Near pastoral meadow -->
+    <path d="M 8 176 Q 92 148 168 174 T 250 166 L 250 250 L 8 250 Z" fill="url(#nearHill)"/>
+
+    <!-- Winding sunlit journey road -->
+    <path d="M 142 152 Q 124 172 136 196 Q 150 220 116 250 L 176 250 Q 178 216 156 192 Q 140 174 152 152 Z" fill="url(#roadGrad)" opacity="0.94"/>
+    <path d="M 144 156 Q 130 175 142 196 Q 155 218 134 248" fill="none" stroke="#FFF6DF" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Back companion wheat stalk (swaying gently right) -->
+    <g stroke="#8F5512" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M 106 244 Q 112 184 146 112" fill="none" stroke="#B67622" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M 118 206 Q 148 196 164 174" fill="none" stroke="#80A842" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Grains -->
+      <ellipse cx="144" cy="112" rx="7" ry="13" transform="rotate(24 144 112)" fill="url(#wheatGold)"/>
+      <ellipse cx="132" cy="122" rx="6.5" ry="12" transform="rotate(-14 132 122)" fill="url(#wheatGold)"/>
+      <ellipse cx="146" cy="130" rx="7" ry="13" transform="rotate(36 146 130)" fill="url(#wheatGold)"/>
+      <ellipse cx="125" cy="139" rx="6.5" ry="12.5" transform="rotate(-12 125 139)" fill="url(#wheatGold)"/>
+      <ellipse cx="139" cy="147" rx="7" ry="13" transform="rotate(38 139 147)" fill="url(#wheatGold)"/>
+      <ellipse cx="118" cy="157" rx="6.5" ry="12" transform="rotate(-10 118 157)" fill="url(#wheatGold)"/>
+      <ellipse cx="132" cy="165" rx="6.5" ry="12.5" transform="rotate(38 132 165)" fill="url(#wheatGold)"/>
+    </g>
+
+    <!-- Hero foreground golden wheat stalk (sweeping left-to-center) -->
+    <g stroke="#7A450E" stroke-width="2.4" stroke-linejoin="round">
+      <!-- Fine golden awns -->
+      <g stroke="#F7D97B" stroke-width="1.8" stroke-linecap="round" opacity="0.9">
+        <line x1="94" y1="68" x2="86" y2="38"/>
+        <line x1="104" y1="74" x2="112" y2="44"/>
+        <line x1="84" y1="88" x2="64" y2="62"/>
+        <line x1="112" y1="96" x2="132" y2="68"/>
+        <line x1="80" y1="112" x2="58" y2="88"/>
+        <line x1="114" y1="120" x2="136" y2="96"/>
+      </g>
+      <!-- Main stem & leaf -->
+      <path d="M 104 248 Q 92 178 96 76" fill="none" stroke="#9C6018" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 104 248 Q 92 178 96 76" fill="none" stroke="#E4AC42" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M 96 202 Q 62 186 48 156 Q 74 172 95 186 Z" fill="#77A33F" stroke="#456A24" stroke-width="2"/>
+      <!-- Plump golden wheat kernels -->
+      <ellipse cx="96" cy="70" rx="8" ry="15" transform="rotate(-4 96 70)" fill="url(#wheatGold)"/>
+      <ellipse cx="84" cy="88" rx="8" ry="15" transform="rotate(-32 84 88)" fill="url(#wheatGold)"/>
+      <ellipse cx="108" cy="90" rx="8" ry="15" transform="rotate(26 108 90)" fill="url(#wheatGold)"/>
+      <ellipse cx="81" cy="112" rx="8.5" ry="16" transform="rotate(-34 81 112)" fill="url(#wheatGold)"/>
+      <ellipse cx="109" cy="114" rx="8.5" ry="16" transform="rotate(28 109 114)" fill="url(#wheatGold)"/>
+      <ellipse cx="81" cy="138" rx="8.5" ry="16" transform="rotate(-32 81 138)" fill="url(#wheatGold)"/>
+      <ellipse cx="108" cy="140" rx="8.5" ry="16" transform="rotate(28 108 140)" fill="url(#wheatGold)"/>
+      <ellipse cx="83" cy="162" rx="8" ry="14.5" transform="rotate(-28 83 162)" fill="url(#wheatGold)"/>
+      <ellipse cx="106" cy="164" rx="8" ry="14.5" transform="rotate(24 106 164)" fill="url(#wheatGold)"/>
+    </g>
+
+    <!-- Warm floating sunlight motes -->
+    <g fill="#FFF9D6">
+      <circle cx="56" cy="112" r="3.2" opacity="0.88"/>
+      <circle cx="192" cy="74" r="2.8" opacity="0.85"/>
+      <circle cx="178" cy="138" r="3.5" opacity="0.80"/>
+      <circle cx="64" cy="142" r="2.2" opacity="0.72"/>
+    </g>
+  </g>
+
+  <!-- Crisp inner parchment frame border -->
+  <rect x="13" y="13" width="230" height="230" rx="47" ry="47" fill="none" stroke="#FFF6DF" stroke-width="2.5" opacity="0.65"/>
+</svg>

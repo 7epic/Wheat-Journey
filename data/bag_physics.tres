@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BagPhysicsConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/types/bag_physics_config.gd" id="1_bag"]
+
+[resource]
+script = ExtResource("1_bag")
+pixels_per_cm = 10.0
+contact_tolerance = 3.2
+quiet_seconds = 0.30
+timeout_seconds = 5.0
+turn_degrees = 15
+friction = 0.68
+linear_damping = 1.6
+angular_damping = 4.5
+drag_speed = 430.0
+shape_cast_speed = 260.0
+drag_hint = "按住物品拖动   ·   滚轮旋转   ·   Esc 取消"
+rollback_hint = "没能放稳，已还原。换个位置再试。"
+wait_hint = "正在落稳…   Esc 取消"
