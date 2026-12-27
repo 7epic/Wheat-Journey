@@ -199,16 +199,24 @@ func try_npc_comfort(session) -> Dictionary:
 
 
 ## 2. NPC_ASSIST_FULL：玩家背包物理装不下时，每段最多帮拿 1 件玩家原物（至多 1 件未结清）
-func try_assist_full_bag(session, item_id: String, durability: int = -1) -> Dictionary:
-	if session.companion == null or session.phase == JourneySession.Phase.ENDED:
-		return {"ok": false}
+func can_assist_full_bag(session, item_id: String) -> bool:
+	if session == null or session.companion == null or session.phase == JourneySession.Phase.ENDED:
+		return false
 	var npc: NpcModel = session.companion
 	if not npc.assisted_player_item.is_empty():
-		return {"ok": false}
+		return false
 	var seg: int = get_segment_id(session.age)
 	if last_assist_segment == seg:
+		return false
+	return npc.bag.has_fit_space(item_id, 0.0)
+
+
+func try_assist_full_bag(session, item_id: String, durability: int = -1) -> Dictionary:
+	if not can_assist_full_bag(session, item_id):
 		return {"ok": false}
-	var add_res: Dictionary = npc.bag.try_add_item(item_id, durability, false, false)
+	var npc: NpcModel = session.companion
+	var seg: int = get_segment_id(session.age)
+	var add_res: Dictionary = npc.bag.try_add_item_strict(item_id, durability, false, false)
 	if not bool(add_res.get("ok", false)):
 		return {"ok": false}
 	var inst: Dictionary = add_res.get("instance", {}) as Dictionary
@@ -236,7 +244,7 @@ func try_return_assisted_item(session, force_clear: bool = false) -> Dictionary:
 	var item_id: String = String(loan.get("item_id", ""))
 	var dur: int = int(loan.get("durability", -1))
 	var item_name: String = ItemsCatalog.get_item_name(item_id)
-	var put_res: Dictionary = session.bag.try_add_item(item_id, dur, false, false)
+	var put_res: Dictionary = session.bag.try_add_item_strict(item_id, dur, false, false)
 	if bool(put_res.get("ok", false)):
 		npc.bag.remove_instance_by_uid(uid)
 		npc.assisted_player_item.clear()
@@ -304,7 +312,7 @@ func resolve_npc_gift_offer(session, accept: bool) -> Dictionary:
 		return {"ok": false, "message": "该物件已不在旅伴行囊中。"}
 	var item_id: String = String(offer["item_id"])
 	var dur: int = int(offer["durability"])
-	var put_res: Dictionary = session.bag.try_add_item(item_id, dur, false, false)
+	var put_res: Dictionary = session.bag.try_add_item_strict(item_id, dur, false, false)
 	if not bool(put_res.get("ok", false)):
 		pending_gift_offer = offer
 		return {"ok": false, "message": "行囊空间不足，暂时无法收下「%s」。" % String(offer["item_name"])}
@@ -548,7 +556,7 @@ func resolve_npc_barter_offer(session, accept: bool) -> Dictionary:
 	}
 
 
-## 8. NPC_STEADY_BAG：每段最多 1 次稳住 NPC 袋内近边缘物件
+## 8. NPC_STEADY_BAG：每段最多 1 次稳住 NPC 袋内近边缘或靠口沿的物件（兼容 v4 position_px 与旧 x 字段）
 func try_npc_steady_bag(session) -> Dictionary:
 	if session.companion == null or session.phase == JourneySession.Phase.ENDED:
 		return {"triggered": false}
@@ -556,13 +564,26 @@ func try_npc_steady_bag(session) -> Dictionary:
 	if last_steady_bag_segment == seg:
 		return {"triggered": false}
 	var npc: NpcModel = session.companion
-	var bw: float = maxf(100.0, npc.bag.get_inner_cm().x * 10.0)
+	var bag_sz: Vector2 = BagGeometry.bag_size(npc.bag.bag_id)
+	var bw: float = maxf(100.0, bag_sz.x)
+	var edge_margin: float = maxf(44.0, bw * 0.24)
 	for inst in npc.bag.instances:
 		if not npc.assisted_player_item.is_empty() and int(inst.get("uid", -1)) == int(npc.assisted_player_item.get("uid", -2)):
 			continue
-		var cx: float = float(inst.get("x", bw * 0.5))
-		if cx < 30.0 or cx > bw - 30.0:
-			inst["x"] = clampf(cx, bw * 0.25, bw * 0.75)
+		var has_pos_px: bool = inst.has("position_px") and inst["position_px"] is Array and (inst["position_px"] as Array).size() >= 2
+		var cx: float = float((inst["position_px"] as Array)[0]) if has_pos_px else float(inst.get("x", bw * 0.5))
+		var cy: float = float((inst["position_px"] as Array)[1]) if has_pos_px else bag_sz.y * 0.5
+		var near_side: bool = (cx < edge_margin or cx > bw - edge_margin)
+		var near_rim: bool = has_pos_px and cy < maxf(48.0, bag_sz.y * 0.26)
+		if near_side or near_rim:
+			if has_pos_px:
+				var old_xy: Array = (inst["position_px"] as Array).duplicate()
+				var target_x: float = clampf(lerpf(cx, bw * 0.5, 0.35), bw * 0.25, bw * 0.75)
+				inst["position_px"] = [target_x, cy]
+				if not BagLayout.valid(npc.bag.bag_id, npc.bag.placed()):
+					inst["position_px"] = old_xy
+			else:
+				inst["x"] = clampf(cx, bw * 0.25, bw * 0.75)
 			last_steady_bag_segment = seg
 			var item_name: String = ItemsCatalog.get_item_name(String(inst.get("item_id", "")))
 			return {

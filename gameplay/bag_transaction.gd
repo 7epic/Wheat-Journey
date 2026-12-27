@@ -27,6 +27,7 @@ func plan(source: JourneySession, action: StringName, args: Array) -> bool:
 	_before = source.to_save_dict()
 	_rng_state = source.rng.state
 	trial = JourneySession.new()
+	trial.audio_enabled = false
 	trial.from_save_dict(_before)
 	trial.rng.state = _rng_state
 	result = trial.callv(command, args)

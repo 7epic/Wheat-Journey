@@ -254,12 +254,7 @@ static func invite_candidate(session) -> Dictionary:
 		var replaced_name: String = ""
 		if session.companion != null:
 			replaced_name = session.companion.npc_name
-			if session.npc_director != null:
-				var ret_sw: Dictionary = session.npc_director.try_return_assisted_item(session, true)
-				if String(ret_sw.get("line", "")) != "":
-					session.append_log(String(ret_sw["line"]))
-				session.npc_director.clear_companion_transient_offers()
-			session.departed_ids.append(session.companion.id)
+			CompanionSystem.detach_companion(session)
 		cand.joined_age = session.age
 		cand.apply_join_init_traits()
 		cand.years_without_interaction = 0
@@ -298,12 +293,18 @@ static func invite_candidate(session) -> Dictionary:
 
 
 static func decline_candidate(session) -> Dictionary:
-	if session.station_candidate != null:
+	var declined_name := ""
+	var had_cand := (session.station_candidate != null)
+	if had_cand:
+		declined_name = session.station_candidate.npc_name
 		session.departed_ids.append(session.station_candidate.id)
 		session.station_candidate = null
 	session.clock.set_paused("road_candidate", false)
+	var loyalty_res: Dictionary = {}
+	if had_cand and session.companion != null:
+		loyalty_res = CompanionSystem.on_declined_other_person(session, declined_name)
 	var attr_ev := _try_roll_hangout_attr_event(session)
-	return {"ok": true, "hangout_event": attr_ev}
+	return {"ok": true, "hangout_event": attr_ev, "companion_loyalty": loyalty_res}
 
 
 static func leave_station(session) -> Dictionary:

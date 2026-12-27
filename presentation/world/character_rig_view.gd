@@ -774,15 +774,18 @@ func set_expression_smile(smile_w: float, hold_sec: float = 1.6) -> void:
 
 func play_one_shot(clip_name: String, blend_sec: float = 0.16, smile_w: float = -1.0, speed: float = 1.0) -> float:
 	## 播放单次交互/拾取骨架动画，播放完毕自动无缝回归行路或牵手状态
-	if smile_w >= 0.0:
-		set_expression_smile(smile_w, 1.8)
+	var safe_speed := maxf(speed, 0.1)
 	if not uses_external_glb or anim_player == null or not anim_player.has_animation(clip_name):
+		if smile_w >= 0.0:
+			set_expression_smile(smile_w, 1.8 / safe_speed)
 		return 0.0
 	var anim := anim_player.get_animation(clip_name)
-	var dur := (anim.length / maxf(speed, 0.1)) if anim != null else 1.0
+	var dur := (anim.length / safe_speed) if anim != null else (1.0 / safe_speed)
+	if smile_w >= 0.0:
+		set_expression_smile(smile_w, maxf(1.8, dur))
 	_one_shot_clip = clip_name
 	_one_shot_remaining = dur
-	anim_player.speed_scale = speed
+	anim_player.speed_scale = safe_speed
 	anim_player.play(clip_name, blend_sec)
 	apply_posture_overrides()
 	return dur

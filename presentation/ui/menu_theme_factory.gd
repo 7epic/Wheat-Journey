@@ -44,12 +44,13 @@ static func get_body_font() -> Font:
 		var sf := SystemFont.new()
 		sf.font_names = PackedStringArray([
 			"LXGW WenKai",
+			"STZhongsong",
 			"Songti SC",
-			"SimSun",
 			"Microsoft YaHei",
+			"KaiTi",
 		])
 		sf.font_weight = 400
-		sf.antialiasing = TextServer.FONT_ANTIALIASING_LCD
+		sf.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 		sf.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
 		_cached_body_font = sf
 	return _cached_body_font

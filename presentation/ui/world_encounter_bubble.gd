@@ -304,9 +304,13 @@ func update_anchor(enc_anchor: Dictionary, vp_size: Vector2, right_limit_x: floa
 		var total_h := float(maxi(0, pill_count - 1)) * step_y + pill_h
 		var base_y := clampf(cf_pos.y - total_h * 0.5, 96.0, maxf(96.0, vp_size.y - total_h - 24.0))
 		var cf_eff_right := (vp_size.x - 18.0) if (base_y + total_h <= bag_top_y - 14.0) else (right_limit_x - 16.0)
-		# 琉璃渐变悬浮气泡优先沿目标右侧排布，避免挤向左侧候选旅人；靠右边界才翻到左侧
-		var place_left := (cf_pos.x + pill_w + 80.0 > cf_eff_right)
-		var base_x := (cf_pos.x - pill_w - 42.0) if place_left else (cf_pos.x + 54.0)
+		var wide_sub_open := _campfire_sub_bubble.visible and (_show_craft or _show_warehouse)
+		# 城镇 7 颗胶囊放于主角左侧空道，避开右侧旅伴剪影与旅伴气泡；篝火沿火堆右侧排布
+		var place_left := is_town_arc or (cf_pos.x + pill_w + 80.0 > cf_eff_right)
+		var base_x := (cf_pos.x - pill_w - 64.0) if is_town_arc else ((cf_pos.x - pill_w - 42.0) if place_left else (cf_pos.x + 54.0))
+		if is_town_arc and wide_sub_open:
+			var sub_w_est := 620.0 if _show_craft else 610.0
+			base_x = maxf(base_x, 18.0 + sub_w_est + 18.0)
 		base_x = clampf(base_x, 18.0, maxf(18.0, cf_eff_right - pill_w - 6.0))
 		var arc_anchors: Array[Vector2] = []
 		for i in range(pill_count):
@@ -986,7 +990,9 @@ func _render_campfire_bubbles(session: JourneySession) -> void:
 		var hdr := UiThemeHelper.style_label(Label.new(), 15, UiThemeHelper.INK_DARK)
 		hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var pk := int(session.player_stats.get("knowledge", 0))
-		hdr.text = "篝火制作 · 当前学识 %d" % pk
+		var ch := int(round(session.rules.craft_hunger_cost))
+		var cs := int(round(session.rules.craft_stamina_cost))
+		hdr.text = "篝火制作 · 当前学识 %d · 每次饱腹-%d / 体力-%d" % [pk, ch, cs]
 		hdr_row.add_child(hdr)
 		var btn_x := UiThemeHelper.make_button("×", 28)
 		btn_x.pressed.connect(func():
@@ -1074,7 +1080,11 @@ func _render_town_bubbles(session: JourneySession) -> void:
 	if _show_craft:
 		_campfire_sub_bubble.visible = true
 		_campfire_sub_bubble.custom_minimum_size = Vector2(620, 0)
-		_add_sub_bubble_header("城镇制作 · 当前学识 %d" % int(session.player_stats.get("knowledge", 0)), func():
+		var ch_t := int(round(session.rules.craft_hunger_cost))
+		var cs_t := int(round(session.rules.craft_stamina_cost))
+		_add_sub_bubble_header("城镇制作 · 当前学识 %d · 每次饱腹-%d / 体力-%d" % [
+			int(session.player_stats.get("knowledge", 0)), ch_t, cs_t
+		], func():
 			_show_craft = false
 			refresh(session)
 		)

@@ -3,6 +3,7 @@ extends Control
 ## 游戏内 ESC 暂停菜单（完全冻结游戏时间，居中双框羊皮纸手账风格 + 四周暗角黑遮罩）
 
 signal resume_requested()
+signal save_load_requested()
 signal tutorial_requested()
 signal settings_requested()
 signal return_to_menu_requested()
@@ -10,6 +11,7 @@ signal quit_requested()
 signal export_fallback_requested()
 
 var _btn_resume: Button
+var _btn_save_load: Button
 var _btn_tutorial: Button
 var _btn_settings: Button
 var _btn_menu: Button
@@ -186,6 +188,10 @@ func _build_ui() -> void:
 	col.add_child(_btn_resume)
 
 	# 次级菜单按钮组
+	_btn_save_load = _make_menu_button("存档 / 读档", "secondary")
+	_btn_save_load.pressed.connect(func(): save_load_requested.emit())
+	col.add_child(_btn_save_load)
+
 	_btn_tutorial = _make_menu_button("旅途教程", "secondary")
 	_btn_tutorial.pressed.connect(func(): tutorial_requested.emit())
 	col.add_child(_btn_tutorial)
@@ -217,7 +223,7 @@ func _build_ui() -> void:
 	col.add_child(hint)
 
 	# 键盘焦点链
-	var btns: Array[Control] = [_btn_resume, _btn_tutorial, _btn_settings, _btn_menu, _btn_quit]
+	var btns: Array[Control] = [_btn_resume, _btn_save_load, _btn_tutorial, _btn_settings, _btn_menu, _btn_quit]
 	for i: int in range(btns.size()):
 		btns[i].focus_neighbor_top = btns[i].get_path_to(btns[(i - 1 + btns.size()) % btns.size()])
 		btns[i].focus_neighbor_bottom = btns[i].get_path_to(btns[(i + 1) % btns.size()])
@@ -359,17 +365,17 @@ func _build_save_fail_dialog() -> void:
 func _refresh_journey_summary(session: JourneySession) -> void:
 	if _status_bar == null or _status_label == null:
 		return
-	if session == null or session.player == null:
+	if session == null:
 		_status_bar.visible = false
 		return
 	var season_names: Array[String] = ["春", "夏", "秋", "冬"]
-	var s_idx: int = clampi(int(session.season), 0, 3)
+	var s_idx: int = clampi(session.get_season_index(), 0, 3)
 	var season_txt: String = season_names[s_idx] + "季"
 	var comp_txt: String = ("同伴：" + session.companion.npc_name) if session.companion != null else "独行旅途"
 	_status_label.text = "%d 岁  ·  %s  ·  %d 金币  ·  %s" % [
-		session.player.age,
+		session.age,
 		season_txt,
-		session.player.gold,
+		session.gold,
 		comp_txt,
 	]
 	_status_bar.visible = true

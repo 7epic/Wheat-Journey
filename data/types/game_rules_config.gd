@@ -25,7 +25,7 @@ const WALK_SPEED_TIERS: Array[Dictionary] = [
 @export var campfire_interval: int = 4
 @export var campfire_encounter_prob: float = 0.75
 @export var campfire_miss_pity: int = 2
-@export var candidate_max_age_exclusive: int = 78
+@export var candidate_max_age_exclusive: int = 71
 @export var town_ages: PackedInt32Array = PackedInt32Array([20, 30, 40, 50, 60, 70])
 
 @export var max_companion_years: int = 20
@@ -55,8 +55,10 @@ const WALK_SPEED_TIERS: Array[Dictionary] = [
 @export var rescue_morality_slope: float = 0.005
 @export var rescue_recovery_ratio: float = 0.20
 
-## V1.4.22 路边拾取与纯提示上限
+## V1.4.22 路边拾取、制作消耗与纯提示上限
 @export var pickup_energy_cost: float = 1.0
+@export var craft_hunger_cost: float = 2.0
+@export var craft_stamina_cost: float = 1.0
 @export var pure_cue_max_per_year: int = 1
 
 ## V1.2 对话难度（简单/普通/困难）
@@ -78,6 +80,7 @@ const WALK_SPEED_TIERS: Array[Dictionary] = [
 @export var morality_score_base: float = 0.90
 @export var morality_score_slope: float = 0.002
 @export var confession_reject_stay_penalty: float = -12.0
+@export var decline_other_affection_bonus: float = 3.0
 
 
 func get_season_index(age: int) -> int:

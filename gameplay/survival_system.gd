@@ -123,7 +123,8 @@ static func get_annual_drain_rates(
 	survival: Dictionary,
 	equipment: Dictionary,
 	rules: GameRulesConfig,
-	stamina_speed_mult: float = 1.0
+	stamina_speed_mult: float = 1.0,
+	season_idx_override: int = -1
 ) -> Dictionary:
 	var age_thirst := 0.0
 	var age_hunger := 0.0
@@ -139,7 +140,7 @@ static func get_annual_drain_rates(
 		age_hunger = 1.0
 		age_stamina = 1.0
 
-	var season_idx := rules.get_season_index(age)
+	var season_idx := season_idx_override if (season_idx_override >= 0 and season_idx_override <= 3) else rules.get_season_index(age)
 	var summer_thirst := rules.summer_thirst_extra if season_idx == 1 else 0.0
 	var winter_stamina := 0.0
 	if season_idx == 3:
@@ -178,9 +179,10 @@ static func apply_walking_drain(
 	player_stats: Dictionary,
 	equipment: Dictionary,
 	rules: GameRulesConfig,
-	stamina_speed_mult: float = 1.0
+	stamina_speed_mult: float = 1.0,
+	season_idx_override: int = -1
 ) -> Dictionary:
-	var rates := get_annual_drain_rates(age, survival, equipment, rules, stamina_speed_mult)
+	var rates := get_annual_drain_rates(age, survival, equipment, rules, stamina_speed_mult, season_idx_override)
 	var maxv := get_max_values(player_stats, equipment)
 	for k in STATUS_KEYS:
 		var cur := float(survival.get(k, 0.0))

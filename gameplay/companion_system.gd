@@ -46,15 +46,15 @@ const REQUEST_FOOD_WATER_POOL: Array[String] = ["W01", "W02", "W03", "P01", "P02
 const REQUEST_MATERIAL_POOL: Array[String] = ["M01", "M02", "M03", "M04"]
 const REQUEST_CRAFT_POOL: Array[String] = ["C01", "C02", "C03"]
 
-## V1.4.22 旅伴聊天与 6 项主动互动实时状态消耗（水/食/体统一 ×0.8，精神维持不变）
+## V1.4.23 旅伴聊天与 6 项主动互动实时状态消耗（饮水 / 精神 / 体力翻倍调整）
 const INTERACTION_COSTS: Dictionary = {
-	"chat": {"thirst": 1.6, "hunger": 0.0, "spirit": 1.0, "stamina": 0.8},
-	"hold_hands": {"thirst": 0.0, "hunger": 0.0, "spirit": 1.0, "stamina": 0.8},
-	"pat_head": {"thirst": 0.0, "hunger": 0.0, "spirit": 1.0, "stamina": 0.8},
-	"sit_back": {"thirst": 0.0, "hunger": 0.0, "spirit": 1.0, "stamina": 0.8},
-	"hug": {"thirst": 0.0, "hunger": 0.0, "spirit": 2.0, "stamina": 1.6},
-	"farewell": {"thirst": 0.0, "hunger": 0.0, "spirit": 2.0, "stamina": 0.8},
-	"confess": {"thirst": 0.0, "hunger": 0.0, "spirit": 3.0, "stamina": 0.8},
+	"chat": {"thirst": 3.2, "hunger": 0.0, "spirit": 2.0, "stamina": 1.6},
+	"hold_hands": {"thirst": 0.0, "hunger": 0.0, "spirit": 2.0, "stamina": 1.6},
+	"pat_head": {"thirst": 0.0, "hunger": 0.0, "spirit": 2.0, "stamina": 1.6},
+	"sit_back": {"thirst": 0.0, "hunger": 0.0, "spirit": 2.0, "stamina": 1.6},
+	"hug": {"thirst": 0.0, "hunger": 0.0, "spirit": 4.0, "stamina": 3.2},
+	"farewell": {"thirst": 0.0, "hunger": 0.0, "spirit": 4.0, "stamina": 1.6},
+	"confess": {"thirst": 0.0, "hunger": 0.0, "spirit": 6.0, "stamina": 1.6},
 }
 
 
@@ -462,9 +462,8 @@ static func do_action(session, action_id: String) -> Dictionary:
 			"unlocked_clue": "",
 		}
 
-	# 2. 该动作已达加好感上限（牵手 1 次 / 其余动作 2 次）：仍可随时自由互动演出，好感 +0 且不耗年度互动名额！
+	# 2. 该动作已达加好感上限（牵手 1 次 / 其余动作 2 次）：仍可随时自由互动演出，好感 +0、不耗年度名额，也不消耗体力/精神
 	if bool(chk.get("capped", false)):
-		_apply_interaction_cost(session, action_id)
 		if action_id == "hold_hands":
 			npc.is_holding_hands = true
 		var stage_cap := npc.get_relation_stage_index()
@@ -561,13 +560,32 @@ static func do_action(session, action_id: String) -> Dictionary:
 	}
 
 
+static func detach_companion(session, extra_logs: Variant = null) -> void:
+	## 统一旅伴离队收口：归还代背原物、清理待确认要约、松开牵手、写入 departed_ids 并清空 companion
+	if session == null or session.companion == null:
+		return
+	var npc: NpcModel = session.companion
+	npc.is_holding_hands = false
+	if session.npc_director != null:
+		var ret: Dictionary = session.npc_director.try_return_assisted_item(session, true)
+		var ret_line := String(ret.get("line", ""))
+		if ret_line != "":
+			if extra_logs is Array:
+				(extra_logs as Array).append(ret_line)
+			else:
+				session.append_log(ret_line)
+		session.npc_director.clear_companion_transient_offers()
+	if not session.departed_ids.has(npc.id):
+		session.departed_ids.append(npc.id)
+	session.companion = null
+
+
 static func do_farewell(session) -> Dictionary:
 	var chk: Dictionary = Validators.can_do_companion_action(session)
 	if not bool(chk["ok"]):
 		return chk
 	var npc: NpcModel = session.companion
 	var name_str: String = npc.npc_name
-	var npc_id: String = npc.id
 	var app_snap: Dictionary = npc.appearance.duplicate(true)
 	var age_snap: int = npc.age
 	var aff_snap: float = npc.get_normalized_affection()
@@ -577,15 +595,8 @@ static func do_farewell(session) -> Dictionary:
 		leave_idx,
 		"你向%s郑重道别，彼此挥手后各自踏上了前路。" % name_str
 	)
-	if session.npc_director != null:
-		var ret: Dictionary = session.npc_director.try_return_assisted_item(session, true)
-		if String(ret.get("line", "")) != "":
-			session.append_log(String(ret["line"]))
-		session.npc_director.clear_companion_transient_offers()
 	_apply_interaction_cost(session, "farewell")
-	npc.is_holding_hands = false
-	session.departed_ids.append(npc_id)
-	session.companion = null
+	detach_companion(session)
 	session.companion_action_used_this_year = true
 	return {
 		"ok": true,
@@ -647,13 +658,7 @@ static func do_confess(session) -> Dictionary:
 				"retain_pending": true,
 				"narrative": String(session.pending_companion_retain["line"]),
 			}
-		if session.npc_director != null:
-			var ret: Dictionary = session.npc_director.try_return_assisted_item(session, true)
-			if String(ret.get("line", "")) != "":
-				session.append_log(String(ret["line"]))
-			session.npc_director.clear_companion_transient_offers()
-		session.departed_ids.append(npc.id)
-		session.companion = null
+		detach_companion(session)
 		var leave_line: String = _pick_line(
 			ContentLibrary.get_lifecycle_lines("CONFESS_LEAVE"),
 			session.rng,
@@ -732,13 +737,7 @@ static func on_year_end_tick(session) -> Array[String]:
 		logs.append("%s扶着路旁的木桩歇了口气，微笑着对你说道：“明年我就八十了，怕是走不动更远的麦田路啦，趁现在咱们好好把这一年走完吧。”" % npc.npc_name)
 	elif npc.age >= 80:
 		var old_nm: String = npc.npc_name
-		if session.npc_director != null:
-			var ret_old: Dictionary = session.npc_director.try_return_assisted_item(session, true)
-			if String(ret_old.get("line", "")) != "":
-				logs.append(String(ret_old["line"]))
-			session.npc_director.clear_companion_transient_offers()
-		session.departed_ids.append(npc.id)
-		session.companion = null
+		detach_companion(session, logs)
 		logs.append("%s已满八十高龄，微笑着拍了拍你的手背：“这一程走到这里便够圆满啦，剩下的路，你自己好好走。”说罢安然告别离去。" % old_nm)
 		return logs
 
@@ -755,8 +754,7 @@ static func on_year_end_tick(session) -> Array[String]:
 				"line": "%s停下脚步，轻轻整理着行囊：“和你走了这么久，我也该去赶自己接下来的路了……就在这里道别吧。”" % nm,
 			}
 			return logs
-		session.departed_ids.append(npc.id)
-		session.companion = null
+		detach_companion(session, logs)
 		var end15: String = _pick_indexed_line(
 			ContentLibrary.get_lifecycle_lines("LEAVE_15Y_WARN"),
 			2,
@@ -792,8 +790,7 @@ static func on_year_end_tick(session) -> Array[String]:
 						"line": "%s停下脚步，神色有些落寞：“这些日子我们似乎越走越远了……我想，或许该在这里分道扬镳了。”" % nm,
 					}
 					return logs
-				session.departed_ids.append(npc.id)
-				session.companion = null
+				detach_companion(session, logs)
 				var low_l: String = _pick_indexed_line(
 					ContentLibrary.get_lifecycle_lines("LEAVE_LOW_AFF"),
 					1,
@@ -861,27 +858,39 @@ static func resolve_companion_retain(session, try_retain: bool, reason: String =
 				"add_years": add_years,
 				"message": "%s听完你的挽留，停下脚步轻轻点了点头：“既然你开口了，那我再陪你走一程吧。”（同行时间延长 %d 年）" % [nm, add_years],
 			}
-		if session.npc_director != null:
-			var ret_f: Dictionary = session.npc_director.try_return_assisted_item(session, true)
-			if String(ret_f.get("line", "")) != "":
-				session.append_log(String(ret_f["line"]))
-			session.npc_director.clear_companion_transient_offers()
-		session.departed_ids.append(npc.id)
-		session.companion = null
+		detach_companion(session)
 		return {
 			"ok": true,
 			"retained": false,
 			"message": "你试着挽留，但%s轻叹一声，还是摇了摇头：“前路各有归处，不必强留，一路保重。”说罢背起行囊独自离去。" % nm,
 		}
-	if session.npc_director != null:
-		var ret_d: Dictionary = session.npc_director.try_return_assisted_item(session, true)
-		if String(ret_d.get("line", "")) != "":
-			session.append_log(String(ret_d["line"]))
-		session.npc_director.clear_companion_transient_offers()
-	session.departed_ids.append(npc.id)
-	session.companion = null
+	detach_companion(session)
 	return {
 		"ok": true,
 		"retained": false,
 		"message": "你没有强留，目送%s收拾行囊，微笑着互相道别后各奔前程。" % nm,
+	}
+
+
+static func on_declined_other_person(session, other_name: String = "") -> Dictionary:
+	## 有现任旅伴时婉拒他人同行邀请：现任旅伴好感度 +3（不消耗年度互动名额，按 h_base 限幅并正常判定阶段提升/线索解锁）
+	if session == null or session.companion == null:
+		return {"applied": false, "delta": 0.0, "narrative": ""}
+	var bonus: float = float(session.rules.decline_other_affection_bonus) if session.rules != null else 3.0
+	if bonus <= 0.0:
+		return {"applied": false, "delta": 0.0, "narrative": ""}
+	var npc: NpcModel = session.companion
+	var before_aff: float = npc.affection
+	var st: Dictionary = _apply_affection_delta(npc, bonus, session.rng)
+	var actual_delta: float = npc.affection - before_aff
+	var other_txt := ("「%s」" % other_name) if other_name.strip_edges() != "" else "对方"
+	var narr := "%s见你礼貌婉拒了%s，眉眼轻轻一弯，不动声色地往你身旁靠得更近了些。" % [npc.npc_name, other_txt]
+	return {
+		"applied": true,
+		"delta": actual_delta,
+		"narrative": narr,
+		"stage_changed": st["stage_changed"],
+		"stage_up": st["stage_up"],
+		"new_stage_name": st["new_stage_name"],
+		"unlocked_clue": st["unlocked_clue"],
 	}

@@ -165,11 +165,16 @@ func _draw() -> void:
 			var line_col := Color(MenuThemeFactory.GOLD_ACCENT.r, MenuThemeFactory.GOLD_ACCENT.g, MenuThemeFactory.GOLD_ACCENT.b, 0.45 + 0.55 * _hover_progress)
 			draw_line(Vector2(text_pos.x, line_y), Vector2(text_pos.x + line_w, line_y), line_col, 1.6, true)
 
-	# 禁用原因（同行右侧淡字）或有存档摘要（主按钮下方居中留白淡字）
+	# 禁用原因（同行右侧柔和深棕字 + 轻米白背衬保证亮草底可读）或有存档摘要（主按钮下方留白淡字）
 	if hint_text != "":
-		var hint_col := MenuThemeFactory.INK_DISABLED if disabled else MenuThemeFactory.INK_MUTED
 		if disabled:
-			draw_string(sub_font, Vector2(text_pos.x + text_w + 14.0, text_pos.y - 2.0), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size, hint_col)
+			var hx := text_pos.x + text_w + 14.0
+			var hy := text_pos.y - 2.0
+			var hint_sz := sub_font.get_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size)
+			var pill_h := sub_font.get_height(hint_size) + 4.0
+			var pill_y := hy - sub_font.get_ascent(hint_size) - 2.0
+			draw_rect(Rect2(hx - 7.0, pill_y, hint_sz.x + 14.0, pill_h), Color(0.965, 0.942, 0.890, 0.68), true)
+			draw_string(sub_font, Vector2(hx, hy), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size, Color(0.36, 0.32, 0.27, 0.92))
 		else:
 			var sub_y := top_y + main_h + line_gap + sub_ascent
-			draw_string(sub_font, Vector2(text_pos.x, sub_y), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size, hint_col)
+			draw_string(sub_font, Vector2(text_pos.x, sub_y), hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size, MenuThemeFactory.INK_MUTED)

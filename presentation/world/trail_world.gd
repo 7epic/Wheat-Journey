@@ -527,7 +527,7 @@ func _on_companion_interaction_performed(kind: String, payload: Dictionary) -> v
 		var dep_age: int = int(payload.get("departed_age", 22))
 		if not dep_app.is_empty() and npc_director != null:
 			npc_director.spawn_departing_companion(dep_app, dep_age, companion_rig.global_position, get_travel_z() + 0.34)
-		player_rig.play_one_shot("Wave_Greet", 0.16, 0.35)
+		player_rig.play_one_shot("Wave_Greet", 0.16, 0.35, InteractionChoreographer.COMPANION_ACTION_SPEED)
 		return
 	choreographer.start_companion_interaction(kind, payload, player_rig, companion_rig)
 

@@ -135,20 +135,23 @@ static func has_audio_bus(bus_name: String) -> bool:
 
 
 static func has_audio_assets() -> bool:
-	if FileAccess.file_exists(ProjectSettings.globalize_path("res://audio/麦穗之旅_Godot音频资产9项_接入包.zip")):
-		return true
+	for res_path in [
+		"res://audio/wheat_journey/BGM01_travel_first_light.ogg",
+		"res://audio/wheat_journey/AMB01_outdoor_wind.ogg",
+		"res://audio/wheat_journey/SFX07_item_drop.wav",
+	]:
+		if ResourceLoader.exists(res_path):
+			return true
 	for res_dir in ["res://audio/wheat_journey", "res://audio", "res://assets/audio"]:
-		var dir_abs := ProjectSettings.globalize_path(res_dir)
-		if not DirAccess.dir_exists_absolute(dir_abs):
-			continue
-		var da := DirAccess.open(dir_abs)
+		var da: DirAccess = DirAccess.open(res_dir)
 		if da == null:
 			continue
 		da.list_dir_begin()
-		var fname := da.get_next()
+		var fname: String = da.get_next()
 		while fname != "":
 			if not da.current_is_dir():
-				var ext := fname.get_extension().to_lower()
+				var clean_name: String = fname.trim_suffix(".import").trim_suffix(".remap")
+				var ext: String = clean_name.get_extension().to_lower()
 				if ext == "ogg" or ext == "wav" or ext == "mp3":
 					da.list_dir_end()
 					return true

@@ -221,7 +221,17 @@ func _init_shared_materials() -> void:
 		flower_foliage_mat = _make_foliage_mat(0.052, 0.58, 0.24, 0.30, 0.88, 0.40, 0.16)
 		wheat_foliage_mat = _make_foliage_mat(0.082, 0.95, 0.30, 0.42, 0.88, 0.30, 0.18)
 		wheat_foliage_mat.set_shader_parameter("wave_sheen_strength", 0.44)
-		rock_season_mat = _make_foliage_mat(0.0, 1.0, 0.0, 0.0, 0.94, 0.36, 0.28)
+		var slope_rock_sh := load("res://assets/shaders/stylized_slope_rock.gdshader") as Shader
+		if slope_rock_sh != null:
+			rock_season_mat = ShaderMaterial.new()
+			rock_season_mat.shader = slope_rock_sh
+			if registry.tex_gouache_detail != null:
+				rock_season_mat.set_shader_parameter("gouache_detail_tex", registry.tex_gouache_detail)
+			rock_season_mat.set_shader_parameter("roughness_val", 0.94)
+			rock_season_mat.set_shader_parameter("brush_scale", 0.42)
+			rock_season_mat.set_shader_parameter("brush_strength", 0.24)
+		else:
+			rock_season_mat = _make_foliage_mat(0.0, 1.0, 0.0, 0.0, 0.94, 0.36, 0.28)
 		terrain_block_mat = _make_foliage_mat(0.0, 1.0, 0.0, 0.0, 0.95, 0.16, 0.24)
 
 	if registry.leafcard_shader != null:
@@ -804,20 +814,27 @@ func _populate_chunk_geometry(chunk: Node3D, z_start: float) -> void:
 					_disable_shadow_cast(bush)
 					chunk.add_child(bush)
 
-	# 仅在围合山坡与峡谷侧自然点缀圆润风化岩块（告别人工方碑与假门楼，用真自然地貌构图）
+	# 仅在围合山坡与峡谷侧自然点缀圆润风化原岩（淘汰土坡上扁平肾形绿石盘，改用自然雕塑岩块贴坡嵌入）
 	var tz_mod := z_start - chunk_rng.randf_range(3.5, CHUNK_LENGTH - 3.5)
 	var mod_pick := chunk_idx % 3
 	if (biome == 1 or (mod_pick == 0 and right_open < 0.48)):
-		var mx := get_road_x(tz_mod) + chunk_rng.randf_range(5.2, 9.8)
-		var rb := registry.instantiate_glb("res://assets/3d/env/env_terrain_rockbank_01.glb", null, Color.WHITE, rock_season_mat)
-		if rb != null:
-			var rb_slope := 1.0 - _get_terrain_normal(mx, tz_mod).y
-			var rb_sc := Vector3(1.25, 0.82, 1.25) if biome == 1 else Vector3(1.15, 0.72, 1.15)
-			rb.position = Vector3(mx, get_terrain_height(mx, tz_mod) - 0.72 - rb_slope * 1.65, tz_mod)
-			rb.basis = _make_slope_aligned_basis(mx, tz_mod, chunk_rng.randf_range(-0.4, 0.4) + PI * 0.5, rb_sc, 0.45)
-			registry.attach_camera_occluder(rb, "aabb")
-			_disable_shadow_cast(rb)
-			chunk.add_child(rb)
+		var mx := get_road_x(tz_mod) + chunk_rng.randf_range(5.4, 9.6)
+		var rb_slope := 1.0 - _get_terrain_normal(mx, tz_mod).y
+		if rb_slope <= 0.30:
+			var natural_paths: Array[String] = [
+				"res://assets/3d/env/env_rock_03.glb",
+				"res://assets/3d/env/env_rock_05.glb",
+				"res://assets/3d/env/env_rock_01.glb",
+				"res://assets/3d/env/env_rock_02.glb",
+			]
+			var rb := registry.instantiate_glb(natural_paths[chunk_rng.randi() % natural_paths.size()], null, Color.WHITE, rock_season_mat)
+			if rb != null:
+				var rb_sc := Vector3(1.32, 1.08, 1.24) if biome == 1 else Vector3(1.16, 0.96, 1.10)
+				rb.position = Vector3(mx, get_terrain_height(mx, tz_mod) - 0.36 - rb_slope * 1.15, tz_mod)
+				rb.basis = _make_slope_aligned_basis(mx, tz_mod, chunk_rng.randf_range(0.0, TAU), rb_sc, 0.55)
+				registry.attach_camera_occluder(rb, "aabb")
+				_disable_shadow_cast(rb)
+				chunk.add_child(rb)
 	elif mod_pick == 1 and left_open < 0.48:
 		var mx := get_road_x(tz_mod) + get_creek_lat(tz_mod) - chunk_rng.randf_range(6.2, 8.8)
 		var hl_slope := 1.0 - _get_terrain_normal(mx, tz_mod).y
@@ -2245,6 +2262,32 @@ func _set_foliage_season(tree_tint: Color, pine_tint: Color, maple_tint: Color, 
 	_apply_fol_params(flower_foliage_mat, flower_tint, sh_tint, lit_tint, 0.0)
 	_apply_fol_params(wheat_foliage_mat, wheat_tint, sh_tint, lit_tint, 0.0)
 	_apply_fol_params(rock_season_mat, Color.WHITE, sh_tint, lit_tint, snow_amt * 0.82)
+	if rock_season_mat != null:
+		match _current_season:
+			0: # 春：温润浅暖灰砂岩，微尘淡草土
+				rock_season_mat.set_shader_parameter("rock_base_col", Color(0.56, 0.53, 0.47))
+				rock_season_mat.set_shader_parameter("rock_light_col", Color(0.75, 0.71, 0.63))
+				rock_season_mat.set_shader_parameter("earth_dust_col", Color(0.68, 0.62, 0.46))
+				rock_season_mat.set_shader_parameter("lichen_col", Color(0.54, 0.58, 0.44))
+				rock_season_mat.set_shader_parameter("lichen_strength", 0.06)
+			1: # 夏：阳光暖米砂岩，融入旱土草坡
+				rock_season_mat.set_shader_parameter("rock_base_col", Color(0.58, 0.53, 0.46))
+				rock_season_mat.set_shader_parameter("rock_light_col", Color(0.77, 0.71, 0.60))
+				rock_season_mat.set_shader_parameter("earth_dust_col", Color(0.76, 0.65, 0.47))
+				rock_season_mat.set_shader_parameter("lichen_col", Color(0.57, 0.58, 0.44))
+				rock_season_mat.set_shader_parameter("lichen_strength", 0.04)
+			2: # 秋：暖赭风化砂岩，与金秋土坡和谐相融
+				rock_season_mat.set_shader_parameter("rock_base_col", Color(0.58, 0.51, 0.43))
+				rock_season_mat.set_shader_parameter("rock_light_col", Color(0.78, 0.68, 0.56))
+				rock_season_mat.set_shader_parameter("earth_dust_col", Color(0.80, 0.65, 0.46))
+				rock_season_mat.set_shader_parameter("lichen_col", Color(0.66, 0.58, 0.42))
+				rock_season_mat.set_shader_parameter("lichen_strength", 0.03)
+			3: # 冬：冷调清灰岩配顶面雪霜
+				rock_season_mat.set_shader_parameter("rock_base_col", Color(0.52, 0.54, 0.59))
+				rock_season_mat.set_shader_parameter("rock_light_col", Color(0.72, 0.75, 0.81))
+				rock_season_mat.set_shader_parameter("earth_dust_col", Color(0.82, 0.86, 0.92))
+				rock_season_mat.set_shader_parameter("lichen_col", Color(0.58, 0.61, 0.66))
+				rock_season_mat.set_shader_parameter("lichen_strength", 0.0)
 	_apply_fol_params(terrain_block_mat, block_tint, sh_tint, lit_tint, snow_amt * 0.92)
 
 

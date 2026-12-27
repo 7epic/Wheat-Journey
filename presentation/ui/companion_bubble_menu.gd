@@ -475,10 +475,6 @@ func _render_chat(session: JourneySession) -> void:
 	for i in range(3):
 		var o: Dictionary = opts[i]
 		var txt := String(o.get("label", ""))
-		if o.has("stat"):
-			txt += "（%s）" % ContentLibrary.get_stat_label(String(o["stat"]))
-		else:
-			txt += "（倾听）"
 		var btn := UiThemeHelper.make_button(txt, 256, true)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -525,7 +521,7 @@ func _render_action(session: JourneySession) -> void:
 		var cnt := comp.get_action_gain_count(cap_id)
 		var cap := comp.get_action_gain_cap(cap_id)
 		var cost_txt := CompanionSystem.format_interaction_cost(cap_id)
-		var suffix := "（%s · 自由互动）" % cost_txt if cnt >= cap else "（%s · %d/%d）" % [cost_txt, cnt, cap]
+		var suffix := "（自由互动 · 不耗状态）" if cnt >= cap else "（%s · %d/%d）" % [cost_txt, cnt, cap]
 		var btn := UiThemeHelper.make_button(String(CompanionSystem.ACTION_LABELS[cap_id]) + " " + suffix, 256, ok)
 		btn.disabled = not ok
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT

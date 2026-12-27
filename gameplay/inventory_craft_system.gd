@@ -58,7 +58,7 @@ static func equip_instance(session, uid: int) -> Dictionary:
 	session.bag.remove_instance_by_uid(uid)
 	var old_eq: Dictionary = session.equipment.get(slot, {})
 	if not old_eq.is_empty():
-		var put_back: Dictionary = session.bag.try_add_item(
+		var put_back: Dictionary = session.bag.try_add_item_strict(
 			String(old_eq.get("item_id", "")),
 			int(old_eq.get("durability", 0))
 		)
@@ -86,7 +86,7 @@ static func unequip_slot(session, slot: String) -> Dictionary:
 	var eq: Dictionary = session.equipment.get(slot, {})
 	var item_id := String(eq.get("item_id", ""))
 	var dur := int(eq.get("durability", 0))
-	var add_res: Dictionary = session.bag.try_add_item(item_id, dur)
+	var add_res: Dictionary = session.bag.try_add_item_strict(item_id, dur)
 	if not bool(add_res["ok"]):
 		return add_res
 	session.equipment.erase(slot)
@@ -140,6 +140,7 @@ static func craft(session, recipe_id: String) -> Dictionary:
 		return chk
 	var rec := ItemsCatalog.get_recipe(recipe_id)
 	var reqs: Array = rec.get("inputs", [])
+	var snapshot: Dictionary = session.bag.to_dict()
 	for req in reqs:
 		var rid := String(req.get("item_id", ""))
 		var qty := int(req.get("qty", 1))
@@ -148,8 +149,24 @@ static func craft(session, recipe_id: String) -> Dictionary:
 	var out_id := String(rec.get("output_id", ""))
 	var out_qty := int(rec.get("output_qty", 1))
 	for _i in range(out_qty):
-		session.bag.try_add_item(out_id, -1)
-	return {"ok": true, "recipe_id": recipe_id, "output_id": out_id, "output_qty": out_qty}
+		var add_r: Dictionary = session.bag.try_add_item_strict(out_id, -1)
+		if not bool(add_r.get("ok", false)):
+			session.bag.from_dict(snapshot)
+			return {"ok": false, "reason": "背包空间不足，无法装下制作成品，已保留原料。"}
+	var h_cost: float = session.rules.craft_hunger_cost if session.rules != null else 2.0
+	var s_cost: float = session.rules.craft_stamina_cost if session.rules != null else 1.0
+	if h_cost > 0.0:
+		session.survival["hunger"] = maxf(0.0, float(session.survival.get("hunger", 0.0)) - h_cost)
+	if s_cost > 0.0:
+		session.survival["stamina"] = maxf(0.0, float(session.survival.get("stamina", 0.0)) - s_cost)
+	return {
+		"ok": true,
+		"recipe_id": recipe_id,
+		"output_id": out_id,
+		"output_qty": out_qty,
+		"hunger_cost": h_cost,
+		"stamina_cost": s_cost,
+	}
 
 
 static func buy_item(session, item_id: String) -> Dictionary:
@@ -165,14 +182,14 @@ static func buy_item(session, item_id: String) -> Dictionary:
 			sync_bag_slot_mirror(session)
 			return {"ok": true, "item_id": item_id, "price": price, "swapped_bag": true}
 		# 若当前物品无法直接换入新包，尝试装入当前包
-		var add_bag: Dictionary = session.bag.try_add_item(item_id, -1)
+		var add_bag: Dictionary = session.bag.try_add_item_strict(item_id, -1)
 		if not bool(add_bag["ok"]):
 			return {"ok": false, "reason": "无法直接换用新背包，且当前背包空间不足以装下它。"}
 		session.gold -= price
 		session.station_market_stock[item_id] = maxi(0, int(session.station_market_stock.get(item_id, 1)) - 1)
 		return {"ok": true, "item_id": item_id, "price": price, "swapped_bag": false}
 
-	var add_res: Dictionary = session.bag.try_add_item(item_id, -1)
+	var add_res: Dictionary = session.bag.try_add_item_strict(item_id, -1)
 	if not bool(add_res["ok"]):
 		return add_res
 	session.gold -= price
@@ -196,9 +213,13 @@ static func dismantle_instance(session, uid: int) -> Dictionary:
 		return chk
 	var dis_id := String(chk["dis_id"])
 	var dis_qty := int(chk["dis_qty"])
+	var snapshot: Dictionary = session.bag.to_dict()
 	var inst: Dictionary = session.bag.remove_instance_by_uid(uid)
 	for _i in range(dis_qty):
-		session.bag.try_add_item(dis_id, -1)
+		var add_r: Dictionary = session.bag.try_add_item_strict(dis_id, -1)
+		if not bool(add_r.get("ok", false)):
+			session.bag.from_dict(snapshot)
+			return {"ok": false, "reason": "背包空间不足，无法装下拆解所得材料。"}
 	return {"ok": true, "source_id": String(inst.get("item_id", "")), "dis_id": dis_id, "dis_qty": dis_qty}
 
 
@@ -208,10 +229,14 @@ static func dismantle_equipped(session, slot: String) -> Dictionary:
 		return chk
 	var dis_id := String(chk["dis_id"])
 	var dis_qty := int(chk["dis_qty"])
+	var snapshot: Dictionary = session.bag.to_dict()
 	var eq: Dictionary = session.equipment.get(slot, {})
-	session.equipment.erase(slot)
 	for _i in range(dis_qty):
-		session.bag.try_add_item(dis_id, -1)
+		var add_r: Dictionary = session.bag.try_add_item_strict(dis_id, -1)
+		if not bool(add_r.get("ok", false)):
+			session.bag.from_dict(snapshot)
+			return {"ok": false, "reason": "背包空间不足，无法装下拆解所得材料。"}
+	session.equipment.erase(slot)
 	SurvivalSystem.clamp_and_reset_recovered(
 		session.survival, session.zero_years, session.player_stats, session.equipment
 	)

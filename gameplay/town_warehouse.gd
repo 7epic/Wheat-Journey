@@ -47,10 +47,23 @@ func get_next_grid_dim() -> int:
 	return TIER_DIMS[level + 1]
 
 
+func can_store_item(iid: String, drop_rot: float = 0.0) -> bool:
+	if iid == "" or not ItemsCatalog.has_item(iid) or BagGeometry.footprint(iid) == null:
+		return false
+	container.bag_id = get_bag_id()
+	return not BagLayout.find_drop(container.bag_id, container.placed(), iid, drop_rot).is_empty()
+
+
 func try_store_item(bag_inst: Dictionary, drop_pos: Variant = null, drop_rot: float = 0.0) -> Dictionary:
 	var iid: String = String(bag_inst.get("item_id", ""))
-	if iid == "" or not ItemsCatalog.has_item(iid):
+	if iid == "" or not ItemsCatalog.has_item(iid) or BagGeometry.footprint(iid) == null:
 		return {"ok": false, "reason": "无效物品，无法存入仓库。"}
+	container.bag_id = get_bag_id()
+	var drop := BagLayout.find_drop(container.bag_id, container.placed(), iid, drop_rot)
+	if drop.is_empty():
+		var dim := get_grid_dim()
+		var hint := "，可点击上方扩容升级" if can_upgrade() else "，请先取出或整理"
+		return {"ok": false, "reason": "城镇仓库（%d×%d）空间已满%s。" % [dim, dim, hint]}
 	var uid: int = _next_uid
 	_next_uid += 1
 	var entry: Dictionary = {
@@ -63,11 +76,14 @@ func try_store_item(bag_inst: Dictionary, drop_pos: Variant = null, drop_rot: fl
 	}
 	if drop_pos is Vector2:
 		var p: Vector2 = drop_pos as Vector2
-		entry["position_px"] = [p.x, p.y]
-		entry["rotation_rad"] = drop_rot
+		var bsz := BagGeometry.bag_size(container.bag_id)
+		if p.x >= 0.0 and p.x <= bsz.x and p.y >= 0.0 and p.y <= bsz.y:
+			entry["position_px"] = [p.x, p.y]
+			entry["rotation_rad"] = drop_rot
+		else:
+			BagLayout.write_pose(entry, drop.at)
 	else:
-		entry["needs_recovery"] = true
-	container.bag_id = get_bag_id()
+		BagLayout.write_pose(entry, drop.at)
 	container.instances.append(entry)
 	items = container.instances
 	return {"ok": true, "entry": entry, "uid": uid}
@@ -95,6 +111,10 @@ func upgrade() -> Dictionary:
 		return {"ok": false, "reason": "仓库已达最大容量（30×30）。"}
 	level += 1
 	container.bag_id = get_bag_id()
+	# 扩容至更大木箱后重新紧凑理顺箱内物件，确保新增空间立刻可用且无悬空
+	if not container.instances.is_empty():
+		container._pack(container.instances)
+	items = container.instances
 	return {"ok": true, "level": level, "dim": get_grid_dim(), "bag_id": container.bag_id}
 
 

@@ -338,29 +338,47 @@ class RestIconButton extends Control:
 		draw_arc(center, r, 0.0, TAU, 48, rim, 1.8, true)
 		draw_arc(center, r - 4.2, 0.0, TAU, 40, Color(0.68, 0.52, 0.30, 0.28), 1.0, true)
 
-		# 居中绘制「弯月 + 双星」休息图标
+		# 居中绘制「弯月 + 双星」休息图标（由两圆精确交点构成严格简单多边形，避免三角剖分自交）
 		var icon_col := Color(0.32, 0.21, 0.10, 0.96) if not _hovered else Color(0.54, 0.32, 0.06, 1.0)
 		var moon_center := center + Vector2(-1.5, 0.5)
 		var outer_r := r * 0.48
 		var inner_r := outer_r * 0.82
 		var cut_offset := Vector2(outer_r * 0.46, -outer_r * 0.24)
-		var moon_pts := PackedVector2Array()
-		var steps := 24
-		var start_a := -0.62
-		var end_a := PI * 1.38
-		for i in range(steps + 1):
-			var t := float(i) / float(steps)
-			var a := lerpf(start_a, end_a, t)
-			moon_pts.append(moon_center + Vector2(cos(a), sin(a)) * outer_r)
-		for i in range(steps, -1, -1):
-			var t := float(i) / float(steps)
-			var a := lerpf(start_a + 0.18, end_a - 0.18, t)
-			moon_pts.append(moon_center + cut_offset + Vector2(cos(a), sin(a)) * inner_r)
-		draw_colored_polygon(moon_pts, icon_col)
+		var moon_pts := _build_crescent_polygon(moon_center, outer_r, cut_offset, inner_r, 24)
+		if moon_pts.size() >= 3:
+			draw_colored_polygon(moon_pts, icon_col)
 
 		# 右上两颗小星芒（点缀静谧小憩氛围）
 		_draw_star(center + Vector2(r * 0.30, -r * 0.28), r * 0.18, icon_col)
 		_draw_star(center + Vector2(r * 0.46, -r * 0.04), r * 0.11, Color(icon_col.r, icon_col.g, icon_col.b, 0.75))
+
+	static func _build_crescent_polygon(outer_c: Vector2, outer_r: float, cut_offset: Vector2, inner_r: float, steps: int = 24) -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		var d := cut_offset.length()
+		if outer_r <= 0.01 or inner_r <= 0.01 or d <= absf(outer_r - inner_r) + 0.001 or d >= outer_r + inner_r - 0.001:
+			return pts
+		var a := (outer_r * outer_r - inner_r * inner_r + d * d) / (2.0 * d)
+		var h_sq := maxf(0.0, outer_r * outer_r - a * a)
+		if h_sq <= 0.0001:
+			return pts
+		var h := sqrt(h_sq)
+		var theta0 := atan2(cut_offset.y, cut_offset.x)
+		var phi1 := atan2(h, a)
+		var phi2 := atan2(h, a - d)
+		var outer_start := theta0 + phi1
+		var outer_end := theta0 + TAU - phi1
+		var inner_start := theta0 + TAU - phi2
+		var inner_end := theta0 + phi2
+		var inner_c := outer_c + cut_offset
+		for i in range(steps + 1):
+			var t := float(i) / float(steps)
+			var ang := lerpf(outer_start, outer_end, t)
+			pts.append(outer_c + Vector2(cos(ang), sin(ang)) * outer_r)
+		for i in range(1, steps):
+			var t := float(i) / float(steps)
+			var ang := lerpf(inner_start, inner_end, t)
+			pts.append(inner_c + Vector2(cos(ang), sin(ang)) * inner_r)
+		return pts
 
 	func _draw_star(pos: Vector2, rad: float, col: Color) -> void:
 		var inner := rad * 0.30

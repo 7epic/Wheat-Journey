@@ -98,16 +98,42 @@ func _start_arrange() -> void:
 	pass
 
 
+var _recent_drop_uids: Dictionary = {}
+
+
 func _on_piece_spilled(uid: int, item_id: String) -> void:
-	## 塞满溢出或被拖出袋外丢弃：从背包模型移除并轻提示，绝不弹回原处
+	## 塞满溢出或被拖出袋外丢弃：刚投放后因满包滚落且有旅伴时，优先触发旅伴「顺手帮你拿」；否则移除并轻提示
 	if session == null:
 		return
+	var spilled_dur: int = -1
 	for i in range(session.bag.instances.size() - 1, -1, -1):
 		if int(session.bag.instances[i].get("uid", -1)) == uid:
+			spilled_dur = int(session.bag.instances[i].get("durability", -1))
 			session.bag.instances.remove_at(i)
 			break
+	var dropped_at_ms: int = int(_recent_drop_uids.get(uid, -1))
+	_recent_drop_uids.erase(uid)
+	var is_overflow_drop: bool = dropped_at_ms >= 0 and (Time.get_ticks_msec() - dropped_at_ms <= 3200)
+	if is_overflow_drop and item_id != "" and session.companion != null and session.npc_director != null:
+		var assist: Dictionary = session.npc_director.try_assist_full_bag(session, item_id, spilled_dur)
+		if bool(assist.get("ok", false)):
+			session.emit_npc_behavior_bubble("NPC_ASSIST_FULL", String(assist["line"]), assist)
+			InventoryCraftSystem.sync_bag_slot_mirror(session)
+			if view != null:
+				view.sync_signature(session.bag)
+				view.defer_bind = true
+			session.state_changed.emit()
+			if view != null:
+				view.defer_bind = false
+			panel.feedback("行囊已满，%s帮你接住了「%s」。" % [session.companion.npc_name, ItemsCatalog.get_item_name(item_id)])
+			return
 	InventoryCraftSystem.sync_bag_slot_mirror(session)
+	if view != null:
+		view.sync_signature(session.bag)
+		view.defer_bind = true
 	session.state_changed.emit()
+	if view != null:
+		view.defer_bind = false
 	if item_id != "":
 		session._play_audio_commit("commit.item_fall", "spill_%d_%s" % [uid, item_id])
 		panel.feedback("「%s」从行囊滑落了出来。" % ItemsCatalog.get_item_name(item_id))
@@ -386,6 +412,9 @@ func _transfer_bag_to_warehouse(bag_uid: int, drop_rot: float) -> void:
 		return
 	if session.phase != JourneySession.Phase.STATION or session.station_type != "town":
 		return
+	_sync_freefall_poses()
+	if hud != null and hud.warehouse_panel != null:
+		hud.warehouse_panel.sync_poses_to_model()
 	var inst: Dictionary = session.bag.find_instance_by_uid(bag_uid)
 	if inst.is_empty():
 		return
@@ -394,21 +423,38 @@ func _transfer_bag_to_warehouse(bag_uid: int, drop_rot: float) -> void:
 	if not bool(store_res.get("ok", false)):
 		panel.feedback(String(store_res.get("reason", "存入仓库失败。")))
 		return
-	var wh_uid: int = int(store_res.get("uid", -1))
+	var entry_dict: Dictionary = store_res.get("entry", {}) as Dictionary
+	var wh_uid: int = int(store_res.get("uid", entry_dict.get("uid", -1)))
 	session.bag.remove_instance_by_uid(bag_uid)
 	InventoryCraftSystem.sync_bag_slot_mirror(session)
 	session.append_log("已将「%s」存入城镇共享仓库。" % ItemsCatalog.get_item_name(iid))
 	if view != null and view.bag != null:
 		view.bag.remove_piece(bag_uid)
-		view.show_motion(true)
+		if view.selected_uid == bag_uid:
+			view.selected_uid = -1
+		view.show_motion(not view.bag.bodies.is_empty())
 		view.sync_signature(session.bag)
 	var wh_view: PhysicalBagView = hud.warehouse_panel.plane_canvas if (hud != null and hud.warehouse_panel != null) else null
 	if wh_view != null and wh_view.bag != null:
-		wh_view.drop_freefall(iid, wh_uid, drop_rot)
-		wh_view.sync_signature(session.warehouse.container)
+		if wh_uid > 0:
+			entry_dict["position_px"] = [wh_view.bag.inner.x * 0.5, -12.0]
+			entry_dict["rotation_rad"] = drop_rot
+			entry_dict.erase("needs_recovery")
+			wh_view.drop_freefall(iid, wh_uid, drop_rot)
+			wh_view.sync_signature(session.warehouse.container)
+		else:
+			wh_view.bind(session.warehouse.container, true)
+	if view != null:
+		view.defer_bind = true
+	if wh_view != null:
+		wh_view.defer_bind = true
 	if hud != null and hud.warehouse_panel != null:
 		hud.warehouse_panel.refresh(session, false)
 	session.state_changed.emit()
+	if view != null:
+		view.defer_bind = false
+	if wh_view != null:
+		wh_view.defer_bind = false
 
 
 func _transfer_warehouse_to_bag(wh_uid: int, drop_rot: float) -> void:
@@ -416,40 +462,60 @@ func _transfer_warehouse_to_bag(wh_uid: int, drop_rot: float) -> void:
 		return
 	if session.phase != JourneySession.Phase.STATION or session.station_type != "town":
 		return
+	_sync_freefall_poses()
+	if hud != null and hud.warehouse_panel != null:
+		hud.warehouse_panel.sync_poses_to_model()
 	var entry: Dictionary = session.warehouse.find_by_uid(wh_uid)
 	if entry.is_empty():
 		return
 	var iid: String = String(entry.get("item_id", ""))
-	var add_res: Dictionary = session.bag.try_add_item(
+	var add_res: Dictionary = session.bag.try_add_item_strict(
 		iid,
 		int(entry.get("durability", -1)),
 		bool(entry.get("is_gift", false)),
-		bool(entry.get("is_personal_shareable", false))
+		bool(entry.get("is_personal_shareable", false)),
+		int(round(rad_to_deg(drop_rot)))
 	)
 	if not bool(add_res.get("ok", false)):
-		panel.feedback(String(add_res.get("reason", "背包无法放入该物品。")))
+		panel.feedback(String(add_res.get("reason", "背包空间不足，无法取出该物品。")))
 		if hud != null and hud.warehouse_panel != null:
 			hud.warehouse_panel.refresh(session, false)
 		return
-	var new_uid: int = int(add_res.get("uid", -1))
+	var inst_dict: Dictionary = add_res.get("instance", {}) as Dictionary
+	var new_uid: int = int(inst_dict.get("uid", add_res.get("uid", -1)))
 	session.warehouse.remove_by_uid(wh_uid)
 	InventoryCraftSystem.sync_bag_slot_mirror(session)
 	session.append_log("已从城镇共享仓库取出「%s」放入背包。" % ItemsCatalog.get_item_name(iid))
 	var wh_view: PhysicalBagView = hud.warehouse_panel.plane_canvas if (hud != null and hud.warehouse_panel != null) else null
 	if wh_view != null and wh_view.bag != null:
 		wh_view.bag.remove_piece(wh_uid)
-		wh_view.show_motion(true)
+		wh_view.show_motion(not wh_view.bag.bodies.is_empty())
 		wh_view.sync_signature(session.warehouse.container)
 	if view != null and view.bag != null:
-		view.drop_freefall(iid, new_uid, drop_rot)
-		view.sync_signature(session.bag)
+		if new_uid > 0:
+			inst_dict["position_px"] = [view.bag.inner.x * 0.5, -12.0]
+			inst_dict["rotation_rad"] = drop_rot
+			inst_dict.erase("needs_recovery")
+			view.drop_freefall(iid, new_uid, drop_rot)
+			view.selected_uid = new_uid
+			view.sync_signature(session.bag)
+		else:
+			view.bind(session.bag, true)
+	if view != null:
+		view.defer_bind = true
+	if wh_view != null:
+		wh_view.defer_bind = true
 	if hud != null and hud.warehouse_panel != null:
 		hud.warehouse_panel.refresh(session, false)
 	session.state_changed.emit()
+	if view != null:
+		view.defer_bind = false
+	if wh_view != null:
+		wh_view.defer_bind = false
 
 
 func pickup(id: String, node: Node3D, direct: bool, degrees: int) -> void:
-	## 边境之旅无阻塞拾取：不停脚步、不等落稳、直接从背包正中自由落体，塞满自然掉出
+	## 边境之旅无阻塞拾取（回归单一真相源：统一校验体力、工具耐久、旅伴帮拿/首次品类提示，且同步姿态签名不重置包内刚体）
 	if world != null and world.is_campfire_approaching():
 		return
 	if not is_instance_valid(node) or node.is_queued_for_deletion():
@@ -467,7 +533,13 @@ func pickup(id: String, node: Node3D, direct: bool, degrees: int) -> void:
 		panel.feedback("背包已损坏，请先在篝火或城镇修复/更换背包。")
 		return
 
+	var energy_cost := float(ItemsCatalog.get_pickup_energy_cost())
+	if energy_cost > 0.0 and float(session.survival.get("stamina", 0.0)) < energy_cost:
+		panel.feedback("体力不足（拾取需要至少 %d 点体力），请先食用补给或休息。" % int(energy_cost))
+		return
+
 	var cargo: Array[String] = []
+	var tool_broken := false
 	if ItemsCatalog.is_tool_node(id):
 		var tool: Dictionary = session.equipment.get("tool", {})
 		var tool_id := str(tool.get("item_id", ""))
@@ -478,26 +550,64 @@ func pickup(id: String, node: Node3D, direct: bool, degrees: int) -> void:
 		for row in ItemsCatalog.roll_tool_node_yield(tool_id, id, session.rng):
 			for _i in int(row.qty):
 				cargo.append(String(row.item_id))
-		InventoryCraftSystem.consume_equipped_tool_durability(session)
+		var wear := InventoryCraftSystem.consume_equipped_tool_durability(session)
+		tool_broken = bool(wear.get("broken", false))
 	else:
 		cargo.append(id)
 
+	if cargo.is_empty():
+		return
+
+	_sync_freefall_poses()
 	var pickup_world_pos := node.global_position
 	world.consume_pickup_node(node)
 	hud.set_hover_item_name("")
 	world.play_roadside_pickup_visual(id, pickup_world_pos, false, cargo)
 
+	if energy_cost > 0.0:
+		session.survival["stamina"] = maxf(0.0, float(session.survival.get("stamina", 0.0)) - energy_cost * float(cargo.size()))
+
+	var dropped_names: PackedStringArray = PackedStringArray()
+	var assisted_names: PackedStringArray = PackedStringArray()
+	var angle_rad := deg_to_rad(degrees)
 	for item_id in cargo:
+		# 满包时优先由同行旅伴主动接手代背（NPC_ASSIST_FULL，每段限 1 件，下一城镇归还）
+		if not session.bag.has_fit_space(item_id, angle_rad) and session.companion != null and session.npc_director != null and session.npc_director.can_assist_full_bag(session, item_id):
+			var assist: Dictionary = session.notify_npc_pickup_result(item_id, false, true)
+			if bool(assist.get("ok", false)):
+				assisted_names.append(ItemsCatalog.get_item_name(item_id))
+				continue
 		var inst := session.bag.make_instance_dict(item_id)
-		inst["position_px"] = [view.bag.inner.x * 0.5, -12.0]
-		inst["rotation_rad"] = deg_to_rad(degrees)
+		var drop_x := (view.bag.inner.x * 0.5) if (view != null and view.bag != null) else 120.0
+		inst["position_px"] = [drop_x, -12.0]
+		inst["rotation_rad"] = angle_rad
 		session.bag.instances.append(inst)
-		view.drop_freefall(item_id, int(inst["uid"]), deg_to_rad(degrees))
-		view.selected_uid = int(inst["uid"])
+		var new_uid := int(inst["uid"])
+		_recent_drop_uids[new_uid] = Time.get_ticks_msec()
+		if view != null:
+			view.drop_freefall(item_id, new_uid, angle_rad)
+			view.selected_uid = new_uid
+		dropped_names.append(ItemsCatalog.get_item_name(item_id))
+		session.notify_npc_pickup_result(item_id, true, false)
 
 	InventoryCraftSystem.sync_bag_slot_mirror(session)
-	session.append_log("拾取并投入行囊：「%s」。" % ItemsCatalog.get_item_name(cargo[0]))
+	if ItemsCatalog.is_tool_node(id):
+		var msg := "使用工具采集获得：%s（体力-%d）。" % ["、".join(dropped_names) if not dropped_names.is_empty() else "已由旅伴暂存", int(energy_cost) * cargo.size()]
+		if tool_broken:
+			msg += "（工具耐久已归零）"
+		session.append_log(msg)
+	elif not dropped_names.is_empty():
+		session.append_log("拾取并投入行囊：「%s」（体力-%d）。" % ["、".join(dropped_names), int(energy_cost) * cargo.size()])
+	if not assisted_names.is_empty() and session.companion != null:
+		panel.feedback("行囊已满，%s帮你暂存了「%s」。" % [session.companion.npc_name, "、".join(assisted_names)])
+
+	session.roadside_pickup_performed.emit(id, false)
+	if view != null:
+		view.sync_signature(session.bag)
+		view.defer_bind = true
 	session.state_changed.emit()
+	if view != null:
+		view.defer_bind = false
 
 
 func _on_road(node: Node3D, id: String) -> bool:
@@ -675,6 +785,7 @@ func _finish(ok: bool) -> void:
 
 func cancel() -> void:
 	_auto_rewards = 0
+	release_held_piece()
 	world.on_focus_lost()
 	hud.set_bag_drag_preview({})
 	if busy:

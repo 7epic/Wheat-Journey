@@ -44,6 +44,8 @@ var age: int = 10
 var year_elapsed_sec: float = 0.0
 var total_distance_m: float = 0.0
 var _last_season_idx: int = 0
+var _standstill_zero_sec: float = 0.0
+var _pending_rescue_from_standstill: bool = false
 
 var player_name: String = ""
 var player_stats: Dictionary = {}
@@ -107,6 +109,7 @@ var early_craft_guarantees_remaining: Array[String] = []
 var ending_data: Dictionary = {}
 var logs: Array[String] = []
 var is_loaded_from_save: bool = false
+var audio_enabled: bool = true
 var _audio_txn_seq: int = 0
 
 
@@ -118,6 +121,8 @@ func _get_audio() -> Node:
 
 
 func _play_audio_commit(binding_key: String, suffix: String = "") -> void:
+	if not audio_enabled:
+		return
 	var ja := _get_audio()
 	if ja == null or not ja.has_method("play_commit"):
 		return
@@ -187,6 +192,8 @@ func start_new_game(seed_value: int = -1, enter_creation: bool = false) -> void:
 	pending_rescuer = null
 	pending_rescue_info.clear()
 	rescue_attempted = false
+	_standstill_zero_sec = 0.0
+	_pending_rescue_from_standstill = false
 	npc_director.reset()
 
 	warehouse.reset()
@@ -453,22 +460,34 @@ func tick(delta: float) -> void:
 	if sim_dt <= 0.0:
 		return
 
-	# 按四档速度推进：驻足档不前移、不耗体力与精神，但仍缓慢消耗饮水与饱腹
+	# 按四档速度推进：驻足档不前移、不耗体力与精神，但仍缓慢消耗饮水与饱腹；零饮水/零饱腹下驻足不再永生
 	var spd_mult := get_walk_speed_multiplier()
 	if spd_mult <= 0.001:
 		var stand_dt_years := sim_dt / maxf(0.1, rules.seconds_per_year)
-		var stand_rates := SurvivalSystem.get_annual_drain_rates(age, player_stats, equipment, rules, 0.0)
+		var stand_rates := SurvivalSystem.get_annual_drain_rates(age, survival, equipment, rules, 0.0, _last_season_idx)
 		survival["thirst"] = maxf(0.0, float(survival.get("thirst", 0.0)) - float(stand_rates.get("thirst", 12.0)) * stand_dt_years * 0.60)
 		survival["hunger"] = maxf(0.0, float(survival.get("hunger", 0.0)) - float(stand_rates.get("hunger", 12.0)) * stand_dt_years * 0.60)
+		if float(survival.get("thirst", 0.0)) <= 0.001 or float(survival.get("hunger", 0.0)) <= 0.001:
+			_standstill_zero_sec += sim_dt
+			if _standstill_zero_sec >= rules.seconds_per_year:
+				_standstill_zero_sec -= rules.seconds_per_year
+				var stand_death: Dictionary = SurvivalSystem.evaluate_year_end_death(survival, zero_years, player_stats)
+				if bool(stand_death.get("dead", false)):
+					stand_death["from_standstill"] = true
+					_trigger_death_or_rescue(stand_death)
+					return
+		else:
+			_standstill_zero_sec = 0.0
 		state_changed.emit()
 		return
 
+	_standstill_zero_sec = 0.0
 	var dist_dt := sim_dt * spd_mult
 	var dt_years := dist_dt / maxf(0.1, rules.seconds_per_year)
 	year_elapsed_sec += dist_dt
 	total_distance_m += WALK_SPEED_MPS * dist_dt
 
-	SurvivalSystem.apply_walking_drain(survival, dt_years, age, player_stats, equipment, rules, get_walk_stamina_multiplier())
+	SurvivalSystem.apply_walking_drain(survival, dt_years, age, player_stats, equipment, rules, get_walk_stamina_multiplier(), _last_season_idx)
 	if companion != null:
 		if float(survival.get("spirit", 100.0)) < 20.0:
 			var comf_w: Dictionary = npc_director.try_npc_comfort(self)
@@ -601,18 +620,26 @@ func finish_year_end_prompt() -> void:
 	state_changed.emit()
 
 
+func _trigger_death_or_rescue(death: Dictionary) -> void:
+	if rescue_attempted or age >= rules.end_age - 1:
+		_commit_death_ending(death)
+		return
+	rescue_attempted = true
+	_pending_rescue_from_standstill = bool(death.get("from_standstill", false))
+	clock.set_paused("death_rescue", true)
+	pending_rescue_info = death.duplicate(true)
+	if death_rescue_check_requested.get_connections().is_empty():
+		resolve_death_rescue_check(pending_rescue_info)
+		return
+	death_rescue_check_requested.emit(pending_rescue_info)
+	state_changed.emit()
+
+
 func _complete_year_rollover() -> void:
 	# 1. 生存连续归零死亡判定 -> V1.4.22：每局最多 1 次救援尝试，且 79 岁年末无可救
 	var death: Dictionary = SurvivalSystem.evaluate_year_end_death(survival, zero_years, player_stats)
 	if bool(death.get("dead", false)):
-		if rescue_attempted or age >= rules.end_age - 1:
-			_commit_death_ending(death)
-			return
-		rescue_attempted = true
-		clock.set_paused("death_rescue", true)
-		pending_rescue_info = death.duplicate(true)
-		death_rescue_check_requested.emit(pending_rescue_info)
-		state_changed.emit()
+		_trigger_death_or_rescue(death)
 		return
 	_finish_year_rollover_after_survival()
 
@@ -645,6 +672,8 @@ func resolve_death_rescue_check(death: Dictionary = {}) -> void:
 	## - 独行 D_used = 玩家道德；同行 D_used = 现任 NPC 隐藏道德
 	## - p = 0.10 + 0.005 * clamp(D_used, 0, 100)（10%–60%）
 	var d: Dictionary = death if not death.is_empty() else pending_rescue_info
+	var from_standstill: bool = bool(d.get("from_standstill", _pending_rescue_from_standstill))
+	_pending_rescue_from_standstill = from_standstill
 	pending_rescue_info.clear()
 	var is_pair: bool = (companion != null)
 	var judge_morality: float = float(companion.morality) if is_pair else float(player_stats.get("morality", 50))
@@ -677,12 +706,15 @@ func resolve_death_rescue_check(death: Dictionary = {}) -> void:
 			state_changed.emit()
 			return
 
-		# 70 岁以后不再遇上新的具名 NPC，由过路商队施救后直接继续年末流程
+		# 70 岁以后不再遇上新的具名 NPC，由过路商队施救后直接继续流程
 		if age >= rules.candidate_max_age_exclusive:
 			pending_rescuer = null
 			append_log("危急关头你眼前一黑，幸得路过的商队好心施救（%s），醒来时对方已悄然远去。" % restore_desc)
 			clock.set_paused("death_rescue", false)
-			_finish_year_rollover_after_survival()
+			var was_standstill := _pending_rescue_from_standstill
+			_pending_rescue_from_standstill = false
+			if not was_standstill:
+				_finish_year_rollover_after_survival()
 			state_changed.emit()
 			return
 
@@ -713,11 +745,15 @@ func resolve_death_rescue_check(death: Dictionary = {}) -> void:
 			})
 			state_changed.emit()
 			return
-		# 本年名额已用完时仅施救不邀请，直接恢复继续年末流程
+		# 本年名额已用完时仅施救不邀请，直接恢复继续流程
 		clock.set_paused("death_rescue", false)
-		_finish_year_rollover_after_survival()
+		var was_standstill_used := _pending_rescue_from_standstill
+		_pending_rescue_from_standstill = false
+		if not was_standstill_used:
+			_finish_year_rollover_after_survival()
 		state_changed.emit()
 		return
+	_pending_rescue_from_standstill = false
 	clock.set_paused("death_rescue", false)
 	_commit_death_ending(d)
 
@@ -728,7 +764,7 @@ func resolve_rescuer_invite(accept: bool) -> void:
 	candidate_visual_changed.emit(false, {})
 	if accept and rescuer != null:
 		if companion != null:
-			departed_ids.append(companion.id)
+			CompanionSystem.detach_companion(self)
 		rescuer.joined_age = age
 		rescuer.apply_join_init_traits()
 		rescuer.years_without_interaction = 0
@@ -742,9 +778,18 @@ func resolve_rescuer_invite(accept: bool) -> void:
 	elif rescuer != null:
 		append_log("你郑重向「%s」道谢告别，重整行装继续前行。" % rescuer.npc_name)
 		_emit_character_speech("保重身子，后会有期。", "npc", rescuer.npc_name, "encounter")
+		if companion != null:
+			var loy: Dictionary = CompanionSystem.on_declined_other_person(self, rescuer.npc_name)
+			if bool(loy.get("applied", false)):
+				append_log(String(loy.get("narrative", "")))
+				if String(loy.get("unlocked_clue", "")) != "":
+					append_log(String(loy["unlocked_clue"]))
 	clock.set_paused("death_rescue", false)
 	modal_closed.emit()
-	_finish_year_rollover_after_survival()
+	var was_standstill_res := _pending_rescue_from_standstill
+	_pending_rescue_from_standstill = false
+	if not was_standstill_res:
+		_finish_year_rollover_after_survival()
 	state_changed.emit()
 
 
@@ -1078,7 +1123,7 @@ func pickup_roadside_item(item_id: String, direct_consume: bool = false, preferr
 	else:
 		var snapshot: Dictionary = bag.to_dict()
 		for id in cargo:
-			var res: Dictionary = bag.try_add_item(id, -1, false, false, preferred_planar_deg)
+			var res: Dictionary = bag.try_add_item_strict(id, -1, false, false, preferred_planar_deg)
 			if not res.ok:
 				bag.from_dict(snapshot)
 				if not ItemsCatalog.is_tool_node(item_id) and companion != null and (energy_cost <= 0.0 or float(survival.get("stamina", 0.0)) >= energy_cost):
@@ -1137,7 +1182,11 @@ func craft_recipe(recipe_id: String) -> Dictionary:
 	var res := InventoryCraftSystem.craft(self, recipe_id)
 	if bool(res["ok"]):
 		var out_id := String(res["output_id"])
-		append_log("制作完成：「%s」×%d。" % [ItemsCatalog.get_item_name(out_id), int(res["output_qty"])])
+		var h_cost := int(round(float(res.get("hunger_cost", rules.craft_hunger_cost))))
+		var s_cost := int(round(float(res.get("stamina_cost", rules.craft_stamina_cost))))
+		append_log("制作完成：「%s」×%d（饱腹-%d、体力-%d）。" % [
+			ItemsCatalog.get_item_name(out_id), int(res["output_qty"]), h_cost, s_cost
+		])
 		_play_audio_commit("commit.craft", recipe_id)
 		item_acquired_visual.emit("craft", out_id, false)
 		state_changed.emit()
@@ -1317,6 +1366,15 @@ func station_decline_candidate() -> Dictionary:
 	var res := StationService.decline_candidate(self)
 	if bool(res["ok"]):
 		candidate_visual_changed.emit(false, {})
+		var loy: Dictionary = res.get("companion_loyalty", {}) as Dictionary
+		if bool(loy.get("applied", false)):
+			var loy_narr := String(loy.get("narrative", ""))
+			if loy_narr != "":
+				append_log(loy_narr)
+			if String(loy.get("unlocked_clue", "")) != "":
+				append_log(String(loy["unlocked_clue"]))
+			if companion != null and loy_narr != "":
+				_emit_character_speech(loy_narr, "npc", companion.npc_name, "companion")
 		var hev: Dictionary = res.get("hangout_event", {})
 		if not hev.is_empty() and String(hev.get("narrative", "")) != "":
 			var h_narr := String(hev["narrative"])
@@ -1565,6 +1623,11 @@ func companion_confess() -> Dictionary:
 			elif moral_val <= 29:
 				moral_doc = ContentLibrary.get_intro_ending("END_MORAL_LOW")
 			var fscore := float(sc.get("final_score", 0.0))
+			var comp_six: Dictionary = {}
+			if companion != null:
+				for sk in ContentLibrary.NPC_STATS:
+					comp_six[sk] = int(companion.stats.get(sk, 0))
+				comp_six["morality"] = int(companion.morality)
 			_trigger_ending({
 				"type": "VICTORY_LOVE",
 				"victory": true,
@@ -1575,6 +1638,8 @@ func companion_confess() -> Dictionary:
 				"archive": _build_confession_archive(companion, fscore),
 				"age": age,
 				"companion_name": companion.npc_name if companion != null else "",
+				"companion_age": companion.age if companion != null else 0,
+				"companion_stats": comp_six,
 				"base_score": float(sc.get("base_score", 0.0)),
 				"partner_attr_score": float(sc.get("partner_attr_score", 0.0)),
 				"final_score": fscore,
@@ -1626,7 +1691,7 @@ func claim_pending_event_reward(idx: int, direct_consume: bool = false) -> Dicti
 			item_acquired_visual.emit("event_reward", iid, true)
 			state_changed.emit()
 		return res
-	var add_res := bag.try_add_item(iid, -1)
+	var add_res := bag.try_add_item_strict(iid, -1)
 	if bool(add_res["ok"]):
 		add_res["item_id"] = iid
 		add_res["direct_consume"] = false
@@ -1699,6 +1764,8 @@ func to_save_dict() -> Dictionary:
 		"rules_version": rules.rules_version,
 		"phase": int(phase),
 		"age": age,
+		"season_idx": _last_season_idx,
+		"standstill_zero_sec": _standstill_zero_sec,
 		"walk_speed_tier": walk_speed_tier,
 		"year_elapsed_sec": year_elapsed_sec,
 		"total_distance_m": total_distance_m,
@@ -1719,9 +1786,11 @@ func to_save_dict() -> Dictionary:
 		"year_end_prompt_shown_this_year": year_end_prompt_shown_this_year,
 		"confession_rejected_this_year": confession_rejected_this_year,
 		"rescue_attempted": rescue_attempted,
+		"pending_rescue_info": pending_rescue_info.duplicate(true),
 		"npc_director": npc_director.to_dict(),
 		"station_type": station_type,
 		"station_rest_used": station_rest_used,
+		"station_season_switched": station_season_switched,
 		"station_hangout_used": station_hangout_used,
 		"station_hangout_id": station_hangout_id,
 		"station_hangout_event_done": station_hangout_event_done,
@@ -1770,7 +1839,9 @@ func from_save_dict(d: Dictionary) -> void:
 	active_event_expire_progress = float(d.get("active_event_expire_progress", active_event_trigger_progress + rules.event_window_years))
 	active_event_bound_companion_id = String(d.get("active_event_bound_companion_id", ""))
 	total_distance_m = maxf(0.0, float(d.get("total_distance_m", 0.0)))
-	_last_season_idx = rules.get_season_index(age)
+	_last_season_idx = clampi(int(d.get("season_idx", rules.get_season_index(age))), 0, 3)
+	_standstill_zero_sec = maxf(0.0, float(d.get("standstill_zero_sec", 0.0)))
+	_pending_rescue_from_standstill = false
 
 	player_stats = (d.get("player_stats", {}) as Dictionary).duplicate(true)
 	for k in ContentLibrary.PLAYER_STATS:
@@ -1815,6 +1886,9 @@ func from_save_dict(d: Dictionary) -> void:
 	year_end_prompt_shown_this_year = bool(d.get("year_end_prompt_shown_this_year", false))
 	confession_rejected_this_year = bool(d.get("confession_rejected_this_year", false))
 	rescue_attempted = bool(d.get("rescue_attempted", false))
+	var raw_pri: Variant = d.get("pending_rescue_info", {})
+	pending_rescue_info = (raw_pri as Dictionary).duplicate(true) if raw_pri is Dictionary else {}
+	_pending_rescue_from_standstill = bool(pending_rescue_info.get("from_standstill", false))
 	pending_rescuer = null
 	pending_companion_retain.clear()
 	var dir_raw: Variant = d.get("npc_director", null)
@@ -1825,6 +1899,7 @@ func from_save_dict(d: Dictionary) -> void:
 
 	station_type = String(d.get("station_type", ""))
 	station_rest_used = bool(d.get("station_rest_used", false))
+	station_season_switched = bool(d.get("station_season_switched", false))
 	station_hangout_used = bool(d.get("station_hangout_used", false))
 	station_hangout_id = String(d.get("station_hangout_id", ""))
 	station_hangout_event_done = bool(d.get("station_hangout_event_done", false))
@@ -1881,7 +1956,7 @@ func from_save_dict(d: Dictionary) -> void:
 
 	_sync_clock_pause_for_phase()
 	session_reset.emit()
-	season_changed.emit(_last_season_idx, rules.get_season_name(age))
+	season_changed.emit(_last_season_idx, get_season_name())
 	companion_visual_changed.emit()
 	candidate_visual_changed.emit(station_candidate != null, station_candidate.appearance if station_candidate != null else {})
 	if phase == Phase.WALKING and station_candidate != null:
@@ -1910,6 +1985,8 @@ func from_save_dict(d: Dictionary) -> void:
 			modal_requested.emit("childhood", _build_childhood_payload())
 		Phase.STATION:
 			modal_requested.emit(station_type if station_type != "" else "campfire", {"age": age})
+			if not pending_town_event.is_empty():
+				modal_requested.emit("town_event", {"event": pending_town_event})
 		Phase.LIFE_EVENT:
 			if not active_event.is_empty():
 				modal_requested.emit("life_event", {"event": active_event})
@@ -1919,5 +1996,8 @@ func from_save_dict(d: Dictionary) -> void:
 		Phase.ENDED:
 			modal_requested.emit("ending", ending_data)
 		_:
-			modal_closed.emit()
+			if not active_event.is_empty():
+				modal_requested.emit("life_event", {"event": active_event})
+			else:
+				modal_closed.emit()
 	state_changed.emit()

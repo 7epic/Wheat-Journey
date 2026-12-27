@@ -177,6 +177,10 @@ func _build_menu_layer() -> void:
 	pause_menu.name = "PauseMenu"
 	menu_canvas.add_child(pause_menu)
 	pause_menu.resume_requested.connect(_resume_from_pause)
+	pause_menu.save_load_requested.connect(func():
+		pause_menu.visible = false
+		save_load_panel.open_panel("save", true)
+	)
 	pause_menu.tutorial_requested.connect(func():
 		pause_menu.visible = false
 		tutorial_panel.open_panel("in_game", 0)
@@ -211,14 +215,14 @@ func _build_menu_layer() -> void:
 
 	records_panel = RecordsPanel.new()
 	records_panel.name = "RecordsPanel"
-	records_panel.build(save_manager)
 	menu_canvas.add_child(records_panel)
+	records_panel.build(save_manager)
 	records_panel.closed.connect(_on_records_closed)
 
 	save_load_panel = SaveLoadPanel.new()
 	save_load_panel.name = "SaveLoadPanel"
-	save_load_panel.build(save_manager)
 	menu_canvas.add_child(save_load_panel)
+	save_load_panel.build(save_manager)
 	save_load_panel.slot_save_requested.connect(_on_slot_save_requested)
 	save_load_panel.slot_load_requested.connect(_on_slot_load_requested)
 	save_load_panel.slot_delete_requested.connect(_on_slot_delete_requested)
@@ -244,7 +248,12 @@ func _enter_main_menu() -> void:
 		world.on_focus_lost()
 	if hud != null:
 		hud.visible = false
+		hud.close_companion_bubble()
 		hud.close_dialogue_bubbles()
+		hud.close_warehouse_panel()
+		hud._close_npc_offer_card()
+		if hud.encounter_bubble != null:
+			hud.encounter_bubble.close_all()
 		if hud.modal_router != null:
 			hud.modal_router.close_all()
 	session.clock.set_paused("menu", true)
@@ -259,6 +268,8 @@ func _enter_main_menu() -> void:
 		tutorial_panel.visible = false
 	if records_panel != null:
 		records_panel.visible = false
+	if save_load_panel != null:
+		save_load_panel.visible = false
 	if world != null:
 		world.set_world_mode(TrailWorld.WorldMode.MENU_ATTRACT)
 	if main_menu != null:
@@ -300,10 +311,14 @@ func _on_menu_start_new_life() -> void:
 			tutorial_panel.visible = false
 		if records_panel != null:
 			records_panel.visible = false
+		if save_load_panel != null:
+			save_load_panel.visible = false
 		if hud != null:
 			hud.visible = false
 			hud.close_companion_bubble()
 			hud.close_dialogue_bubbles()
+			hud.close_warehouse_panel()
+			hud._close_npc_offer_card()
 			if hud.encounter_bubble != null:
 				hud.encounter_bubble.close_all()
 			if hud.modal_router != null:
@@ -341,7 +356,7 @@ func _on_tutorial_closed() -> void:
 		main_menu.visible = true
 		main_menu.focus_default_button()
 	elif app_state == AppState.PAUSED:
-		pause_menu.open_pause()
+		pause_menu.open_pause(session)
 
 
 func _on_menu_open_records() -> void:
@@ -400,6 +415,8 @@ func enter_gameplay_for_session() -> void:
 
 
 func _enter_gameplay(legacy_layout: bool, hint_msg: String) -> void:
+	if get_tree() != null:
+		get_tree().paused = false
 	app_state = AppState.PLAYING
 	main_menu.visible = false
 	creation_flow.visible = false
@@ -411,14 +428,20 @@ func _enter_gameplay(legacy_layout: bool, hint_msg: String) -> void:
 		records_panel.visible = false
 	if save_load_panel != null:
 		save_load_panel.visible = false
-	for pr in ["menu", "pause_menu", "user", "death_rescue", "companion_retain", "confess_reveal"]:
+	for pr in ["menu", "pause_menu", "user", "confess_reveal"]:
 		session.clock.set_paused(pr, false)
+	if session.pending_rescuer == null and session.pending_rescue_info.is_empty():
+		session.clock.set_paused("death_rescue", false)
+	if not session.pending_companion_retain:
+		session.clock.set_paused("companion_retain", false)
 	if session.phase == JourneySession.Phase.CHARACTER_CREATION or session.phase == JourneySession.Phase.CHILDHOOD:
 		session.phase = JourneySession.Phase.WALKING
 	world.set_world_mode(TrailWorld.WorldMode.GAMEPLAY)
 	hud.visible = true
 	if legacy_layout and bag_input != null:
 		bag_input.settle_migrated()
+	if not session.pending_rescue_info.is_empty():
+		session.resolve_death_rescue_check()
 	hud.refresh_all()
 	var ja := _get_audio()
 	if ja != null and ja.has_method("set_music_mode"):
@@ -911,7 +934,9 @@ func _open_save_load_panel(mode: String) -> void:
 func _on_save_load_closed() -> void:
 	if session != null:
 		session.clock.set_paused("save_panel", false)
-	if app_state == AppState.MAIN_MENU and main_menu != null:
+	if app_state == AppState.PAUSED and pause_menu != null:
+		pause_menu.open_pause(session)
+	elif app_state == AppState.MAIN_MENU and main_menu != null:
 		main_menu.refresh_save_state(save_manager.get_save_summary())
 		main_menu.visible = true
 		main_menu.focus_default_button()
@@ -942,6 +967,8 @@ func _on_slot_load_requested(slot_id: int) -> void:
 		if hud != null:
 			hud.close_companion_bubble()
 			hud.close_dialogue_bubbles()
+			hud.close_warehouse_panel()
+			hud._close_npc_offer_card()
 			if hud.encounter_bubble != null:
 				hud.encounter_bubble.close_all()
 			if hud.modal_router != null:

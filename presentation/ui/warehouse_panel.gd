@@ -51,6 +51,7 @@ func build() -> void:
 	plane_canvas.max_display_size = Vector2(328.0, 360.0)
 	plane_canvas.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plane_canvas.hover_changed.connect(_on_hover_changed)
+	plane_canvas.context_menu_requested.connect(_on_context_menu_requested)
 	plane_canvas.finished.connect(sync_poses_to_model)
 	plane_canvas.piece_spilled.connect(_on_piece_spilled)
 	root_box.add_child(plane_canvas)
@@ -160,12 +161,43 @@ func _on_hover_changed(uid: int) -> void:
 	_hover_lbl.text = "「%s」" % ItemsCatalog.get_item_name(iid)
 
 
-func _on_piece_spilled(uid: int, _item_id: String) -> void:
-	# 仓库内物品不因误滑出箱口而被销毁：自动重新落回木箱内
-	if _session_ref == null or _session_ref.warehouse == null:
+func _on_context_menu_requested(uid: int, _screen_pos: Vector2) -> void:
+	if uid < 0 or _session_ref == null or _session_ref.warehouse == null:
 		return
 	var entry: Dictionary = _session_ref.warehouse.find_by_uid(uid)
-	if not entry.is_empty():
-		entry.erase("position_px")
-		entry["needs_recovery"] = true
-		call_deferred("refresh", _session_ref, true)
+	if entry.is_empty():
+		return
+	var iid: String = String(entry.get("item_id", ""))
+	set_drag_hint("「%s」在仓库中，左键取出到背包后即可右键穿戴或使用" % ItemsCatalog.get_item_name(iid))
+
+
+var _spill_recover_counts: Dictionary = {}
+
+
+func _on_piece_spilled(uid: int, _item_id: String) -> void:
+	# 仓库内物品不因误滑出箱口而被销毁：用 BagLayout.find_drop 计算稳态坐标单次放回，杜绝无限空投死循环
+	if _session_ref == null or _session_ref.warehouse == null:
+		return
+	var wh: TownWarehouse = _session_ref.warehouse
+	var entry: Dictionary = wh.find_by_uid(uid)
+	if entry.is_empty():
+		return
+	var cnt: int = int(_spill_recover_counts.get(uid, 0))
+	if cnt >= 2:
+		return
+	_spill_recover_counts[uid] = cnt + 1
+	var others: Array[Dictionary] = []
+	for it in wh.container.placed():
+		if int(it.get("uid", -1)) != uid:
+			others.append(it)
+	var iid := String(entry.get("item_id", ""))
+	var drop := BagLayout.find_drop(wh.get_bag_id(), others, iid, 0.0)
+	if not drop.is_empty():
+		BagLayout.write_pose(entry, drop.at)
+		entry.erase("needs_recovery")
+	else:
+		var bsz := BagGeometry.bag_size(wh.get_bag_id())
+		entry["position_px"] = [bsz.x * 0.5, bsz.y * 0.5]
+		entry["rotation_rad"] = 0.0
+		entry.erase("needs_recovery")
+	call_deferred("refresh", _session_ref, true)

@@ -124,7 +124,8 @@ func get_slot_summary(slot_id: int) -> Dictionary:
 	var phase_val := int(sess.get("phase", 0))
 	var ended := (phase_val == JourneySession.Phase.ENDED)
 	var seasons := ["春", "夏", "秋", "冬"]
-	var season_idx := int((maxi(age_val, 10) - 10) / 18) % 4
+	var fallback_season := int((maxi(age_val, 10) - 10) / 2) % 4
+	var season_idx := clampi(int(sess.get("season_idx", fallback_season)), 0, 3)
 	var pname := String(sess.get("player_name", "")).strip_edges()
 	var comp_d: Variant = sess.get("companion", null)
 	var cname := String(comp_d.get("npc_name", "")) if (comp_d is Dictionary) else ""
@@ -185,12 +186,17 @@ func get_save_summary() -> Dictionary:
 
 
 func export_save_to_path(dest_abs_path: String) -> Dictionary:
-	if not has_save():
-		return {"ok": false, "reason": "当前没有可导出的存档"}
-	var read_res := _read_json(_read_path())
+	var summary: Dictionary = get_save_summary()
+	var slot_id: int = int(summary.get("slot_id", 0))
+	if not has_slot(slot_id):
+		if has_save():
+			slot_id = 0
+		else:
+			return {"ok": false, "reason": "当前没有可导出的存档"}
+	var read_res: Dictionary = _read_json(_slot_read_path(slot_id))
 	if not bool(read_res["ok"]):
 		return {"ok": false, "reason": "读取现有存档失败"}
-	var mig := SaveSchema.migrate_and_validate(read_res["data"])
+	var mig: Dictionary = SaveSchema.migrate_and_validate(read_res["data"])
 	if not bool(mig["ok"]):
 		return {"ok": false, "reason": "现有存档校验失败，无法导出"}
 	return _write_json_atomic(dest_abs_path, mig["data"])

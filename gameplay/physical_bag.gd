@@ -87,23 +87,45 @@ func needs_recovery() -> bool:
 	return instances.any(func(item: Dictionary) -> bool: return not item.has("position_px"))
 
 
+func has_fit_space(item_id: String, preferred_rad: float = 0.0) -> bool:
+	if is_broken() or needs_recovery() or not ItemsCatalog.has_item(item_id) or BagGeometry.footprint(item_id) == null:
+		return false
+	return not BagLayout.find_drop(bag_id, placed(), item_id, preferred_rad).is_empty()
+
+
 func can_fit_item(item_id: String) -> bool:
-	# 敞口自由物理背包：允许向袋口上方堆叠，不再按矩形内框提前拒收
-	return not is_broken() and ItemsCatalog.has_item(item_id)
+	# 付费/制作/取货/卸装备等高价值事务必须严格预检真实容积，禁止满包扣费后滚落吞物
+	return has_fit_space(item_id, 0.0)
 
 
 func can_fit_after_removing(remove_reqs: Array, add_item_ids: Array[String]) -> bool:
 	if is_broken() and not add_item_ids.is_empty():
 		return false
-	var sim := instances.duplicate()
+	if needs_recovery() and not add_item_ids.is_empty():
+		return false
+	var sim: Array[Dictionary] = []
+	for inst in placed():
+		sim.append(inst.duplicate(true))
 	for req in remove_reqs:
-		for _i in int(req.get("qty", 1)):
+		var req_id := String(req.get("item_id", ""))
+		var req_uid := int(req.get("uid", -1))
+		var qty := int(req.get("qty", 1))
+		for _q in range(qty):
 			var index := sim.find_custom(func(item: Dictionary) -> bool:
-				return item.item_id == req.item_id and (not req.has("uid") or int(item.uid) == int(req.uid))
+				return String(item.get("item_id", "")) == req_id and (req_uid <= 0 or int(item.get("uid", -1)) == req_uid)
 			)
 			if index < 0:
 				return false
 			sim.remove_at(index)
+	for add_id in add_item_ids:
+		if not ItemsCatalog.has_item(add_id) or BagGeometry.footprint(add_id) == null:
+			return false
+		var drop := BagLayout.find_drop(bag_id, sim, add_id, 0.0)
+		if drop.is_empty():
+			return false
+		var fake_inst := {"uid": -1, "item_id": add_id}
+		BagLayout.write_pose(fake_inst, drop.at)
+		sim.append(fake_inst)
 	return true
 
 
@@ -118,12 +140,26 @@ static func _place(target: String, existing: Array[Dictionary], item: Dictionary
 	return true
 
 
+func try_add_item_strict(item_id: String, durability: int = -1, is_gift: bool = false, is_personal_shareable: bool = false, preferred_planar_deg: int = 0) -> Dictionary:
+	var check := can_receive(item_id)
+	if not check.ok:
+		return check
+	var angle := deg_to_rad(preferred_planar_deg)
+	var drop := BagLayout.find_drop(bag_id, placed(), item_id, angle)
+	if drop.is_empty():
+		return {"ok": false, "reason": "背包空间不足，放不下「%s」，请先整理或腾出空位。" % ItemsCatalog.get_item_name(item_id)}
+	var inst := make_instance_dict(item_id, durability, is_gift, is_personal_shareable)
+	BagLayout.write_pose(inst, drop.at)
+	instances.append(inst)
+	return {"ok": true, "instance": inst}
+
+
 func try_add_item(item_id: String, durability: int = -1, is_gift: bool = false, is_personal_shareable: bool = false, preferred_planar_deg: int = 0) -> Dictionary:
 	var check := can_receive(item_id)
 	if not check.ok:
 		return check
 	var angle := deg_to_rad(preferred_planar_deg)
-	var drop := BagLayout.find_drop(bag_id, instances, item_id, angle)
+	var drop := BagLayout.find_drop(bag_id, placed(), item_id, angle)
 	var inst := make_instance_dict(item_id, durability, is_gift, is_personal_shareable)
 	if drop.is_empty():
 		var inner := FieldArt.bag_size(bag_id)

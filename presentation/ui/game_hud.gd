@@ -61,6 +61,7 @@ var speed_rail: PanelContainer
 var _gear_shifter: Control
 var _npc_dot_bubble: Control
 var _speed_btns: Dictionary = {}
+var root: Control
 var hover_label: Label
 var danger_vignette: DangerVignetteOverlay
 var _item_hover_text: String = ""
@@ -70,7 +71,7 @@ var _char_hover_text: String = ""
 func setup(p_session: JourneySession) -> void:
 	session = p_session
 
-	var root := Control.new()
+	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -359,9 +360,11 @@ func _close_npc_offer_card() -> void:
 
 func _on_npc_behavior_offer_requested(kind: String, payload: Dictionary) -> void:
 	_close_npc_offer_card()
-	if session == null or session.companion == null:
+	if session == null or session.companion == null or kind != "gift_offer":
 		return
 	var card: PanelContainer = PanelContainer.new()
+	card.name = "NpcGiftOfferCard"
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.custom_minimum_size = Vector2(360.0, 0.0)
 	card.anchor_left = 0.5
 	card.anchor_right = 0.5
@@ -388,7 +391,7 @@ func _on_npc_behavior_offer_requested(kind: String, payload: Dictionary) -> void
 
 	var title_lbl: Label = Label.new()
 	var npc_nm: String = String(payload.get("npc_name", session.companion.npc_name))
-	title_lbl.text = "%s · 主动赠物" % npc_nm if kind == "gift_offer" else "%s · 等价易物" % npc_nm
+	title_lbl.text = "%s · 主动赠物" % npc_nm
 	title_lbl.add_theme_font_size_override("font_size", 15)
 	title_lbl.add_theme_color_override("font_color", Color(0.38, 0.25, 0.12))
 	vb.add_child(title_lbl)
@@ -400,25 +403,37 @@ func _on_npc_behavior_offer_requested(kind: String, payload: Dictionary) -> void
 	body_lbl.add_theme_color_override("font_color", Color(0.24, 0.19, 0.14))
 	vb.add_child(body_lbl)
 
+	var err_lbl: Label = Label.new()
+	err_lbl.visible = false
+	err_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	err_lbl.add_theme_font_size_override("font_size", 12)
+	err_lbl.add_theme_color_override("font_color", Color(0.68, 0.22, 0.16))
+	vb.add_child(err_lbl)
+
 	var hb: HBoxContainer = HBoxContainer.new()
 	hb.alignment = BoxContainer.ALIGNMENT_END
 	hb.add_theme_constant_override("separation", 8)
 	vb.add_child(hb)
 
-	var btn_no: Button = Button.new()
-	btn_no.text = "暂不"
+	var btn_no: Button = UiThemeHelper.make_button("暂不", 76, false)
 	btn_no.pressed.connect(func():
-		if session != null and kind == "gift_offer":
+		if session != null:
 			session.resolve_npc_gift_offer(false)
 		_close_npc_offer_card()
 	)
 	hb.add_child(btn_no)
 
-	var btn_yes: Button = Button.new()
-	btn_yes.text = "接受（耗1年名额）"
+	var btn_yes: Button = UiThemeHelper.make_button("接受（耗1年名额）", 148, true)
 	btn_yes.pressed.connect(func():
-		if session != null and kind == "gift_offer":
-			session.resolve_npc_gift_offer(true)
+		if session == null:
+			_close_npc_offer_card()
+			return
+		var res: Dictionary = session.resolve_npc_gift_offer(true)
+		if not bool(res.get("ok", false)):
+			err_lbl.text = String(res.get("reason", "暂时无法接受这份赠物，可腾出行囊后重试或选择「暂不」。"))
+			err_lbl.visible = true
+			return
+		refresh_all()
 		_close_npc_offer_card()
 	)
 	hb.add_child(btn_yes)
@@ -577,6 +592,8 @@ func is_mouse_over_ui(screen_pos: Vector2) -> bool:
 	if companion_bubble != null and companion_bubble.is_open() and companion_bubble.get_global_rect().has_point(screen_pos):
 		return true
 	if _npc_dot_bubble != null and _npc_dot_bubble.visible and _npc_dot_bubble.get_global_rect().has_point(screen_pos):
+		return true
+	if _npc_offer_card != null and is_instance_valid(_npc_offer_card) and _npc_offer_card.visible and _npc_offer_card.get_global_rect().has_point(screen_pos):
 		return true
 	if encounter_bubble != null and encounter_bubble.is_point_inside(screen_pos):
 		return true

@@ -258,8 +258,7 @@ func _render_player_choices() -> void:
 	for i in range(3):
 		var o: Dictionary = opts[i] as Dictionary
 		var raw_label := String(o.get("label", ""))
-		var stat_tag := ("（%s）" % ContentLibrary.get_stat_label(String(o["stat"]))) if o.has("stat") else "（倾听）"
-		var btn := UiThemeHelper.make_button(raw_label + stat_tag, 300, true)
+		var btn := UiThemeHelper.make_button(raw_label, 300, true)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var idx := i

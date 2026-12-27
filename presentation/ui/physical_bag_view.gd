@@ -144,7 +144,8 @@ func preview(data: Dictionary, at: Vector2) -> void:
 
 
 func _at(point: Vector2) -> FieldPiece:
-	for body in bag.bodies:
+	for i in range(bag.bodies.size() - 1, -1, -1):
+		var body := bag.bodies[i]
 		if body.contains_point(point):
 			return body
 	return null

@@ -201,14 +201,14 @@ func spawn_departing_companion(appearance: Dictionary, age: int, start_pos: Vect
 	rig.position = start_pos
 	rig.rotation.y = PI
 	rig.set_fade_alpha(1.0)
-	rig.play_one_shot("Wave_Greet", 0.14, 0.40)
+	rig.play_one_shot("Wave_Greet", 0.14, 0.40, InteractionChoreographer.COMPANION_ACTION_SPEED)
 	var lat := start_pos.x - RoadStreamer.get_road_x(start_z)
 	_departing.append({
 		"rig": rig,
 		"z": start_z,
 		"lat": lat,
 		"dir_z": 1.0, # 向来路方向渐行渐远淡出
-		"wave_wait": 0.85,
+		"wave_wait": 0.85 * InteractionChoreographer.COMPANION_ACTION_DURATION_MULT,
 		"t": 0.0,
 		"dur": 4.20,
 	})

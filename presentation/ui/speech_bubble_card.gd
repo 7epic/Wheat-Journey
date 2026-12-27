@@ -28,6 +28,8 @@ var _accent_bar: ColorRect
 var _header_divider: ColorRect
 var content_box: VBoxContainer
 var _inner_margin: MarginContainer
+var _inner_vbox: VBoxContainer
+var _updating_size: bool = false
 
 var _pop_progress: float = 1.0
 var _pop_active: bool = false
@@ -48,10 +50,12 @@ func _build_inner() -> void:
 	_inner_margin.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_inner_margin)
 
-	var vbox := VBoxContainer.new()
-	vbox.mouse_filter = Control.MOUSE_FILTER_PASS
-	vbox.add_theme_constant_override("separation", 7)
-	_inner_margin.add_child(vbox)
+	_inner_vbox = VBoxContainer.new()
+	_inner_vbox.mouse_filter = Control.MOUSE_FILTER_PASS
+	_inner_vbox.add_theme_constant_override("separation", 7)
+	_inner_vbox.sort_children.connect(_on_content_sorted)
+	_inner_margin.add_child(_inner_vbox)
+	var vbox := _inner_vbox
 
 	# 极简名牌行：3px 竖向主题色标 + 标题字体说话人名
 	_header_row = HBoxContainer.new()
@@ -108,11 +112,15 @@ func setup_theme(p_theme: String, speaker_name: String = "") -> void:
 
 func set_tail(side: TailSide, ratio: float = 0.50) -> void:
 	_build_inner()
-	var changed := (tail_side != side) or (absf(tail_anchor_ratio - ratio) > 0.01)
+	var side_changed := (tail_side != side)
+	var ratio_changed := (absf(tail_anchor_ratio - ratio) > 0.01)
 	tail_side = side
 	tail_anchor_ratio = clampf(ratio, 0.22, 0.78)
-	if changed:
+	if side_changed:
 		_sync_margins()
+		fit_to_width(_target_width)
+	elif ratio_changed:
+		pivot_offset = _compute_pivot()
 		queue_redraw()
 
 
@@ -139,78 +147,162 @@ func play_pop_in() -> void:
 
 
 var _target_width: float = 340.0
+var _sync_retries: int = 0
 
 
 func fit_to_width(target_w: float) -> Vector2:
 	_build_inner()
+	_sync_margins()
 	_target_width = target_w
+	_sync_retries = 0
 	var extra_x := TAIL_LEN if (tail_side == TailSide.LEFT or tail_side == TailSide.RIGHT) else 0.0
 	var inner_w := maxf(120.0, target_w - PAD_X * 2.0)
-	if speaker_badge != null and speaker_badge.visible:
-		speaker_badge.custom_minimum_size = Vector2(maxf(80.0, inner_w - 14.0), 0.0)
 	var max_child_w := inner_w
 	for c in content_box.get_children():
+		if c is Button:
+			var btn := c as Button
+			if btn.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				btn.custom_minimum_size.x = maxf(btn.custom_minimum_size.x, inner_w)
+			max_child_w = maxf(max_child_w, btn.custom_minimum_size.x)
+		elif c is Control:
+			var ctrl := c as Control
+			if not (ctrl is Label):
+				max_child_w = maxf(max_child_w, ctrl.get_combined_minimum_size().x)
+
+	var actual_inner_w := maxf(inner_w, max_child_w)
+	if speaker_badge != null and speaker_badge.visible:
+		speaker_badge.custom_minimum_size = Vector2(maxf(80.0, actual_inner_w - 14.0), 0.0)
+		speaker_badge.size.x = maxf(80.0, actual_inner_w - 14.0)
+	for c in content_box.get_children():
 		if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
-			(c as Label).custom_minimum_size = Vector2(inner_w, 0.0)
-			(c as Label).size.x = inner_w
+			var lbl := c as Label
+			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			lbl.custom_minimum_size = Vector2(actual_inner_w, 0.0)
+			lbl.size.x = actual_inner_w
 		elif c is Button:
 			var btn := c as Button
 			if btn.autowrap_mode != TextServer.AUTOWRAP_OFF:
-				btn.custom_minimum_size.x = minf(btn.custom_minimum_size.x, inner_w)
-				if btn.custom_minimum_size.x < inner_w:
-					btn.custom_minimum_size.x = inner_w
-				btn.size.x = inner_w
-			max_child_w = maxf(max_child_w, btn.custom_minimum_size.x)
-	var w := maxf(target_w, max_child_w + PAD_X * 2.0) + extra_x
+				btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				btn.custom_minimum_size.x = actual_inner_w
+				btn.size.x = actual_inner_w
+
+	var w := actual_inner_w + PAD_X * 2.0 + extra_x
 	_target_width = w - extra_x
-	custom_minimum_size = Vector2(w, 0.0)
-	size = Vector2(w, 0.0)
-	_inner_margin.size = Vector2(w, 0.0)
-	var final_h := _compute_content_height(max_child_w)
-	size = Vector2(w, final_h)
+	var est_h := _compute_content_height(actual_inner_w)
+	custom_minimum_size = Vector2(w, est_h)
+	size = Vector2(w, est_h)
+	_inner_margin.size = Vector2(w, est_h)
 	pivot_offset = _compute_pivot()
 	queue_redraw()
 	call_deferred("_sync_fitted_height")
 	return size
 
 
+static func _measure_wrapped_text_height(text: String, font: Font, font_size: int, max_width: float, line_spacing: float = 3.0) -> float:
+	if font == null or text == "":
+		return float(maxi(20, font_size + 4))
+	var para := TextParagraph.new()
+	para.width = maxf(40.0, max_width)
+	para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND | TextServer.BREAK_TRIM_EDGE_SPACES
+	para.add_string(text, font, font_size)
+	var line_cnt := maxi(1, para.get_line_count())
+	var h := para.get_size().y
+	if line_cnt > 1:
+		h += float(line_cnt - 1) * maxf(0.0, line_spacing)
+	return ceilf(h)
+
+
 func _compute_content_height(inner_w: float) -> float:
 	var h := PAD_Y * 2.0 + (TAIL_LEN if tail_side == TailSide.BOTTOM else 0.0)
 	if speaker_badge != null and speaker_badge.visible:
-		h += maxf(24.0, speaker_badge.get_combined_minimum_size().y) + 15.0
-	var children := content_box.get_children()
-	for i in range(children.size()):
-		var c := children[i]
-		if not (c is Control) or not (c as Control).visible:
-			continue
-		if c is Label and (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
-			var lbl := c as Label
-			var f := lbl.get_theme_font("font")
-			var fsz := lbl.get_theme_font_size("font_size")
-			if f != null:
-				var sz := f.get_multiline_string_size(lbl.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, fsz)
-				h += ceilf(sz.y) + 4.0
+		var sf := speaker_badge.get_theme_font("font")
+		var sfsz := speaker_badge.get_theme_font_size("font_size")
+		var sb_w := maxf(80.0, inner_w - 14.0)
+		var sh := _measure_wrapped_text_height(speaker_badge.text, sf, sfsz, sb_w, float(speaker_badge.get_theme_constant("line_spacing")))
+		h += maxf(24.0, sh) + 15.0
+	var visible_children: Array[Control] = []
+	for c in content_box.get_children():
+		if c is Control and (c as Control).visible:
+			visible_children.append(c as Control)
+	for i in range(visible_children.size()):
+		var ctrl := visible_children[i]
+		if ctrl is Label:
+			var lbl := ctrl as Label
+			if lbl.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				var f := lbl.get_theme_font("font")
+				var fsz := lbl.get_theme_font_size("font_size")
+				var lsp := float(lbl.get_theme_constant("line_spacing"))
+				h += _measure_wrapped_text_height(lbl.text, f, fsz, inner_w, lsp)
 			else:
-				h += maxf(24.0, lbl.get_combined_minimum_size().y)
+				h += maxf(20.0, lbl.get_combined_minimum_size().y)
+		elif ctrl is Button:
+			var btn := ctrl as Button
+			var bh := 36.0
+			if btn.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				var bf := btn.get_theme_font("font")
+				var bfsz := btn.get_theme_font_size("font_size")
+				var sb := btn.get_theme_stylebox("normal")
+				var pad_x := (sb.content_margin_left + sb.content_margin_right) if sb != null else 28.0
+				var pad_y := (sb.content_margin_top + sb.content_margin_bottom) if sb != null else 12.0
+				var b_text_h := _measure_wrapped_text_height(btn.text, bf, bfsz, maxf(60.0, inner_w - pad_x), 2.0)
+				bh = maxf(bh, b_text_h + pad_y + 4.0)
+			else:
+				bh = maxf(bh, btn.get_combined_minimum_size().y)
+			h += bh
 		else:
-			h += maxf(24.0, (c as Control).get_combined_minimum_size().y)
-		if i < children.size() - 1:
+			h += maxf(24.0, ctrl.get_combined_minimum_size().y)
+		if i < visible_children.size() - 1:
 			h += 7.0
 	return maxf(66.0, ceilf(h) + 6.0)
 
 
-func _sync_fitted_height() -> void:
-	if not is_inside_tree() or _inner_margin == null:
+func _on_content_sorted() -> void:
+	if _updating_size or not is_inside_tree() or not visible:
 		return
+	call_deferred("_sync_fitted_height")
+
+
+func _sync_fitted_height() -> void:
+	if _updating_size or not is_inside_tree() or _inner_margin == null:
+		return
+	_updating_size = true
 	var extra_x := TAIL_LEN if (tail_side == TailSide.LEFT or tail_side == TailSide.RIGHT) else 0.0
 	var inner_w := maxf(120.0, _target_width - PAD_X * 2.0)
-	var min_h := _inner_margin.get_combined_minimum_size().y
-	var est_h := _compute_content_height(inner_w)
-	var final_h := maxf(est_h, min_h) if min_h < est_h * 1.45 else est_h
 	var w := maxf(_target_width + extra_x, size.x)
-	size = Vector2(w, ceilf(final_h))
+	_inner_margin.size.x = w
+	var est_h := _compute_content_height(inner_w)
+	var actual_bottom := est_h
+	var has_stale_label := false
+	if visible and _inner_vbox != null:
+		var mb := float(_inner_margin.get_theme_constant("margin_bottom"))
+		var base_y := _inner_vbox.position.y + content_box.position.y
+		for c in content_box.get_children():
+			if c is Control and (c as Control).visible:
+				var ctrl := c as Control
+				if ctrl is Label and (ctrl as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+					var lbl := ctrl as Label
+					var expected_h := _measure_wrapped_text_height(
+						lbl.text,
+						lbl.get_theme_font("font"),
+						lbl.get_theme_font_size("font_size"),
+						inner_w,
+						float(lbl.get_theme_constant("line_spacing"))
+					)
+					# 过滤 Godot 首帧尚未按目标宽度换行时的单字宽虚高（如 44 字排成 44 行）
+					if lbl.size.y > expected_h * 1.85 + 48.0:
+						has_stale_label = true
+						continue
+				actual_bottom = maxf(actual_bottom, base_y + ctrl.position.y + ctrl.size.y + mb + 2.0)
+	var final_h := ceilf(maxf(est_h, actual_bottom))
+	custom_minimum_size = Vector2(w, final_h)
+	size = Vector2(w, final_h)
+	_inner_margin.size = Vector2(w, final_h)
 	pivot_offset = _compute_pivot()
 	queue_redraw()
+	_updating_size = false
+	if (not visible or has_stale_label) and _sync_retries < 4:
+		_sync_retries += 1
+		call_deferred("_sync_fitted_height")
 
 
 func get_bubble_global_rect() -> Rect2:

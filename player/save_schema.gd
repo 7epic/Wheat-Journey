@@ -54,12 +54,55 @@ static func migrate_and_validate(raw: Variant) -> Dictionary:
 		if owner is Dictionary and owner.has("bag"):
 			if not owner.bag is Dictionary or not owner.bag.get("instances", []) is Array:
 				return {"ok": false, "reason": "背包数据无效", "data": {}}
+			if int(owner.bag.get("layout_version", 0)) == 2:
+				var pose_chk := _validate_v4_bag_poses(owner.bag)
+				if not bool(pose_chk["ok"]):
+					return {"ok": false, "reason": String(pose_chk["reason"]), "data": {}}
 			var bag := PhysicalBagContainer.new()
 			bag.from_dict(owner.bag)
 			owner.bag = bag.to_dict()
 	d.schema_version = CURRENT_VERSION
 	sess.schema_version = CURRENT_VERSION
 	return {"ok": true, "reason": "", "data": d}
+
+
+static func _validate_v4_bag_poses(bag_dict: Dictionary) -> Dictionary:
+	var bid := str(bag_dict.get("bag_id", "E09"))
+	if not ItemsCatalog.is_bag(bid):
+		bid = "E09"
+	var bsz := BagGeometry.bag_size(bid)
+	# 兼容敞口物理背包袋口上方适度堆叠（y 向上放宽至 -0.75 * height），同时严格拒绝损坏类型、非有限数与大幅越界坐标
+	var env := Rect2(Vector2(-32.0, -bsz.y * 0.75), Vector2(bsz.x + 64.0, bsz.y * 1.75 + 32.0))
+	var seen_uids: Dictionary = {}
+	for raw in (bag_dict.get("instances", []) as Array):
+		if not (raw is Dictionary):
+			return {"ok": false, "reason": "背包物品条目格式无效"}
+		var item: Dictionary = raw as Dictionary
+		var iid := String(item.get("item_id", ""))
+		if iid == "" or not ItemsCatalog.has_item(iid):
+			return {"ok": false, "reason": "背包包含未知物品 ID: %s" % iid}
+		var uid := int(item.get("uid", 0))
+		if uid <= 0 or seen_uids.has(uid):
+			return {"ok": false, "reason": "背包物品 UID 无效或重复"}
+		seen_uids[uid] = true
+		if item.has("position_px"):
+			var xy: Variant = item["position_px"]
+			if not (xy is Array) or (xy as Array).size() != 2:
+				return {"ok": false, "reason": "背包物品坐标损坏"}
+			var x_v: Variant = (xy as Array)[0]
+			var y_v: Variant = (xy as Array)[1]
+			if not (x_v is int or x_v is float) or not (y_v is int or y_v is float):
+				return {"ok": false, "reason": "背包物品坐标非数值"}
+			var px := float(x_v)
+			var py := float(y_v)
+			if not is_finite(px) or not is_finite(py):
+				return {"ok": false, "reason": "背包物品坐标包含非有限值"}
+			var rot_v: Variant = item.get("rotation_rad", 0.0)
+			if not (rot_v is int or rot_v is float) or not is_finite(float(rot_v)):
+				return {"ok": false, "reason": "背包物品角度损坏"}
+			if not env.has_point(Vector2(px, py)):
+				return {"ok": false, "reason": "背包物品布局越界（%.1f, %.1f）" % [px, py]}
+	return {"ok": true, "reason": ""}
 
 
 static func _migrate_legacy_to_v3(old: Dictionary) -> Dictionary:

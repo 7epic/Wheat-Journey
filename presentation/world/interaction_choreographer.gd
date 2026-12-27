@@ -2,6 +2,9 @@ class_name InteractionChoreographer
 extends Node3D
 ## 双人旅伴交互编排与《边境之旅》式拾取演出控制器（严格负责 3D 表现，绝不改写玩法数值）
 
+const COMPANION_ACTION_SPEED: float = 0.5
+const COMPANION_ACTION_DURATION_MULT: float = 2.0
+
 var _active_kind: String = ""
 var _elapsed: float = 0.0
 var _duration: float = 0.0
@@ -154,8 +157,9 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 			else:
 				_active_kind = "refuse"
 				_blocks_walk = false
-				_duration = maxf(comp_rig.play_one_shot("Refuse_Shy", 0.14, 0.15), 0.95)
-				player_rig.set_expression_smile(0.25, 1.2)
+				var d_hh_ref := comp_rig.play_one_shot("Refuse_Shy", 0.14, 0.15, COMPANION_ACTION_SPEED)
+				_duration = maxf(d_hh_ref, 0.95 * COMPANION_ACTION_DURATION_MULT)
+				player_rig.set_expression_smile(0.25, _duration)
 				_p_target_pos = _p_start_pos
 				_c_target_pos = _c_start_pos
 				_p_target_yaw = _p_start_yaw
@@ -177,9 +181,9 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 				_c_target_pos = c_pos
 				_p_target_yaw = atan2(-right_dir.x, -right_dir.z)
 				_c_target_yaw = atan2(right_dir.x, right_dir.z)
-				var d1 := player_rig.play_one_shot("Hug_A", 0.20, 0.96)
-				var d2 := comp_rig.play_one_shot("Hug_B", 0.20, 0.96)
-				_duration = maxf(maxf(d1, d2), 1.60)
+				var d1 := player_rig.play_one_shot("Hug_A", 0.20, 0.96, COMPANION_ACTION_SPEED)
+				var d2 := comp_rig.play_one_shot("Hug_B", 0.20, 0.96, COMPANION_ACTION_SPEED)
+				_duration = maxf(maxf(d1, d2), 1.60 * COMPANION_ACTION_DURATION_MULT)
 				_spawn_warm_motes(center + Vector3(0.0, 1.48, 0.0), Color("#FFB996"), 7)
 			else:
 				_start_refuse(player_rig, comp_rig)
@@ -195,9 +199,9 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 				_c_target_pos = c_pos
 				_p_target_yaw = atan2(-right_dir.x, -right_dir.z)
 				_c_target_yaw = atan2(right_dir.x, right_dir.z)
-				var d1 := player_rig.play_one_shot("PatHead_Give", 0.18, 0.90)
-				var d2 := comp_rig.play_one_shot("PatHead_Recv", 0.18, 0.96)
-				_duration = maxf(maxf(d1, d2), 1.40)
+				var d1 := player_rig.play_one_shot("PatHead_Give", 0.18, 0.90, COMPANION_ACTION_SPEED)
+				var d2 := comp_rig.play_one_shot("PatHead_Recv", 0.18, 0.96, COMPANION_ACTION_SPEED)
+				_duration = maxf(maxf(d1, d2), 1.40 * COMPANION_ACTION_DURATION_MULT)
 				_spawn_warm_motes(c_pos + Vector3(0.0, 1.72, 0.0), Color("#FFE294"), 6)
 			else:
 				_start_refuse(player_rig, comp_rig)
@@ -218,9 +222,9 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 				if player_rig.anim_player != null and comp_rig.anim_player != null \
 						and player_rig.anim_player.has_animation("SitGround_Rest") and comp_rig.anim_player.has_animation("SitGround_Rest"):
 					clip = "SitGround_Rest"
-				var d1 := player_rig.play_one_shot(clip, 0.22, 0.85)
-				var d2 := comp_rig.play_one_shot(clip, 0.22, 0.88)
-				_duration = maxf(maxf(d1, d2), 2.50)
+				var d1 := player_rig.play_one_shot(clip, 0.22, 0.85, COMPANION_ACTION_SPEED)
+				var d2 := comp_rig.play_one_shot(clip, 0.22, 0.88, COMPANION_ACTION_SPEED)
+				_duration = maxf(maxf(d1, d2), 2.50 * COMPANION_ACTION_DURATION_MULT)
 				_spawn_warm_motes(center + Vector3(0.0, 1.15, 0.0), Color("#E6F2B8"), 5)
 			else:
 				_start_refuse(player_rig, comp_rig)
@@ -231,11 +235,11 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 			_c_target_pos = _c_start_pos
 			_p_target_yaw = _p_start_yaw - 0.34
 			_c_target_yaw = _c_start_yaw + 0.34
-			var d1 := player_rig.play_one_shot("Chat_Talk", 0.18, 0.78)
-			var d2 := comp_rig.play_one_shot("Chat_Talk", 0.22, 0.80, 0.94)
+			var d1 := player_rig.play_one_shot("Chat_Talk", 0.18, 0.78, COMPANION_ACTION_SPEED)
+			var d2 := comp_rig.play_one_shot("Chat_Talk", 0.22, 0.80, 0.94 * COMPANION_ACTION_SPEED)
 			player_rig.face_chat_partner(true)
 			comp_rig.face_chat_partner(false)
-			_duration = maxf(maxf(d1, d2), 1.30)
+			_duration = maxf(maxf(d1, d2), 1.30 * COMPANION_ACTION_DURATION_MULT)
 		"gift":
 			_active_kind = "gift"
 			_blocks_walk = true
@@ -247,9 +251,9 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 			_c_target_pos = c_pos
 			_p_target_yaw = atan2(-right_dir.x, -right_dir.z)
 			_c_target_yaw = atan2(right_dir.x, right_dir.z)
-			var d1 := player_rig.play_one_shot("Give_Item", 0.16, 0.85)
-			var d2 := comp_rig.play_one_shot("Recv_Item", 0.16, 0.92)
-			_duration = maxf(maxf(d1, d2), 1.10)
+			var d1 := player_rig.play_one_shot("Give_Item", 0.16, 0.85, COMPANION_ACTION_SPEED)
+			var d2 := comp_rig.play_one_shot("Recv_Item", 0.16, 0.92, COMPANION_ACTION_SPEED)
+			_duration = maxf(maxf(d1, d2), 1.10 * COMPANION_ACTION_DURATION_MULT)
 			_spawn_warm_motes(center + Vector3(0.0, 1.22, 0.0), Color("#FFE294"), 5)
 		"take_item":
 			_active_kind = "take_item"
@@ -263,11 +267,12 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 			_p_target_yaw = atan2(-right_dir.x, -right_dir.z)
 			_c_target_yaw = atan2(right_dir.x, right_dir.z)
 			if success:
-				var d1 := comp_rig.play_one_shot("Give_Item", 0.16, 0.82)
-				var d2 := player_rig.play_one_shot("Recv_Item", 0.16, 0.85)
-				_duration = maxf(maxf(d1, d2), 1.10)
+				var d1 := comp_rig.play_one_shot("Give_Item", 0.16, 0.82, COMPANION_ACTION_SPEED)
+				var d2 := player_rig.play_one_shot("Recv_Item", 0.16, 0.85, COMPANION_ACTION_SPEED)
+				_duration = maxf(maxf(d1, d2), 1.10 * COMPANION_ACTION_DURATION_MULT)
 			else:
-				_duration = maxf(comp_rig.play_one_shot("Refuse_Shy", 0.16, 0.15), 0.95)
+				var d_tk_ref := comp_rig.play_one_shot("Refuse_Shy", 0.16, 0.15, COMPANION_ACTION_SPEED)
+				_duration = maxf(d_tk_ref, 0.95 * COMPANION_ACTION_DURATION_MULT)
 		"confess":
 			_active_kind = "confess"
 			_blocks_walk = true
@@ -279,16 +284,16 @@ func start_companion_interaction(kind: String, payload: Dictionary, player_rig: 
 			_c_target_pos = c_pos
 			_p_target_yaw = atan2(-right_dir.x, -right_dir.z)
 			_c_target_yaw = atan2(right_dir.x, right_dir.z)
-			var d1 := player_rig.play_one_shot("Confess_Ask", 0.18, 0.85)
-			var d2 := comp_rig.play_one_shot("Hug_B" if success else "Refuse_Shy", 0.22, 0.98 if success else 0.15)
-			_duration = maxf(maxf(d1, d2), 1.60)
+			var d1 := player_rig.play_one_shot("Confess_Ask", 0.18, 0.85, COMPANION_ACTION_SPEED)
+			var d2 := comp_rig.play_one_shot("Hug_B" if success else "Refuse_Shy", 0.22, 0.98 if success else 0.15, COMPANION_ACTION_SPEED)
+			_duration = maxf(maxf(d1, d2), 1.60 * COMPANION_ACTION_DURATION_MULT)
 			if success:
 				_spawn_warm_motes(center + Vector3(0.0, 1.55, 0.0), Color("#FFAE94"), 10)
 		"farewell":
 			_active_kind = "farewell"
 			_blocks_walk = false
-			player_rig.play_one_shot("Wave_Greet", 0.16, 0.35)
-			_duration = 1.05
+			var d_wave := player_rig.play_one_shot("Wave_Greet", 0.16, 0.35, COMPANION_ACTION_SPEED)
+			_duration = maxf(d_wave, 1.05 * COMPANION_ACTION_DURATION_MULT)
 			_p_target_pos = _p_start_pos + fwd_dir * 0.0
 			_c_target_pos = _c_start_pos
 			_p_target_yaw = _p_start_yaw
@@ -302,8 +307,9 @@ func _start_refuse(player_rig: CharacterRigView, comp_rig: CharacterRigView) -> 
 	_c_target_pos = _c_start_pos
 	_p_target_yaw = _p_start_yaw
 	_c_target_yaw = _c_start_yaw
-	player_rig.set_expression_smile(0.20, 1.2)
-	_duration = maxf(comp_rig.play_one_shot("Refuse_Shy", 0.14, 0.15), 0.95)
+	var d_ref := comp_rig.play_one_shot("Refuse_Shy", 0.14, 0.15, COMPANION_ACTION_SPEED)
+	_duration = maxf(d_ref, 0.95 * COMPANION_ACTION_DURATION_MULT)
+	player_rig.set_expression_smile(0.20, _duration)
 
 
 func play_pickup_motion(player_rig: CharacterRigView, item_world_pos: Vector3, item_id: String, direct_consume: bool, registry: AssetRegistry, cargo_ids: Array = [], is_holding_hands: bool = false) -> void:
